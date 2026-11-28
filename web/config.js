@@ -2,12 +2,12 @@
 // 這些值不是密碼，可以公開；資料安全由 firestore.rules 保護。
 window.APP_CONFIG = {
   firebase: {
-    apiKey: "貼上",
-    authDomain: "你的專案.firebaseapp.com",
-    projectId: "你的專案",
-    storageBucket: "你的專案.appspot.com",
-    messagingSenderId: "貼上",
-    appId: "貼上"
+    apiKey: "AIzaSyB39jTE1auH6XwDm84BNt0C7tqBFivABpU",
+    authDomain: "elder-care-game.firebaseapp.com",
+    projectId: "elder-care-game",
+    storageBucket: "elder-care-game.firebasestorage.app",
+    messagingSenderId: "320640777589",
+    appId: "1:320640777589:web:e07f9b859982dce6e0673c"
   },
   require_login: true,          // true：學生必須以 Google 帳號登入才能玩
   allowed_email_domains: [],    // 例如 ["gmail.com", "tmu.edu.tw"]；空陣列＝任何 Google 帳號都可以
