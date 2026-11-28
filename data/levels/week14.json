@@ -1,0 +1,258 @@
+{
+  "id": "W14",
+  "week": 14,
+  "title": "意外的預防與處理",
+  "unit": "意外的預防與處理",
+  "bloom": [
+    "L4",
+    "L5",
+    "L6"
+  ],
+  "sel": [
+    "SM",
+    "RD"
+  ],
+  "scene": "bathroom",
+  "characters": [
+    "lin",
+    "supervisor"
+  ],
+  "intro": "你聽到浴室傳來「碰」的一聲。林奶奶跌坐在浴室地上，表情痛苦。",
+  "objectives": [
+    "依安全流程評估跌倒事件",
+    "辨識骨折、頭部外傷等危險徵象",
+    "適時撥打119、通報及記錄，避免不適當搬動",
+    "兼顧專業處置與情緒安撫"
+  ],
+  "start": "n1",
+  "nodes": {
+    "n1": {
+      "type": "judgment",
+      "speaker": "lin",
+      "emotion": "pain",
+      "bloom": "L5",
+      "sel": "SM",
+      "text": "好痛！我是不是不能走路了？",
+      "options": [
+        {
+          "id": "A",
+          "text": "奶奶，我在這裡陪您。先不要動，我不會急著扶您起來，我先確認您哪裡受傷。",
+          "rating": "best",
+          "scores": {
+            "knowledge": 2,
+            "higher_order": 1,
+            "sel": 2
+          },
+          "emotion": "worried",
+          "trust": 10,
+          "reply": "好……右邊屁股跟大腿好痛。",
+          "feedback": "跌倒後先不搬動、先評估，同時安撫情緒。",
+          "next": "n2"
+        },
+        {
+          "id": "B",
+          "text": "（立刻用力把奶奶拉起來）來，我扶您起來！",
+          "rating": "unsafe",
+          "retry": true,
+          "scores": {
+            "knowledge": 0,
+            "higher_order": 0,
+            "sel": 0
+          },
+          "feedback": "這個選項看起來很有愛心，卻是危險的。若有骨折或脊椎、頭部傷害，貿然扶起可能加重傷害。請重新選擇。"
+        },
+        {
+          "id": "C",
+          "text": "（驚慌跑出去找人幫忙）",
+          "rating": "poor",
+          "scores": {
+            "knowledge": 0,
+            "higher_order": 0,
+            "sel": 0
+          },
+          "emotion": "frightened",
+          "trust": -10,
+          "feedback": "求助很重要，但應先確認長者意識與呼吸，並用電話求救，避免讓長者獨自留在現場。",
+          "next": "n2"
+        }
+      ]
+    },
+    "n2": {
+      "type": "knowledge",
+      "speaker": "supervisor",
+      "emotion": "calm",
+      "bloom": "L4",
+      "sel": "RD",
+      "text": "你應該評估哪些危險徵象？",
+      "options": [
+        {
+          "id": "A",
+          "text": "意識是否清楚、呼吸；有無撞到頭（頭痛、嘔吐、嗜睡、意識改變）；疼痛部位；肢體有無變形、縮短或外轉；能否活動與承重；有無出血；是否服用抗凝血劑。",
+          "rating": "best",
+          "scores": {
+            "knowledge": 2,
+            "higher_order": 2,
+            "sel": 0
+          },
+          "feedback": "完整。這些是判斷骨折與頭部外傷、決定是否撥打119的關鍵。",
+          "next": "n3"
+        },
+        {
+          "id": "B",
+          "text": "只要問她痛不痛就好。",
+          "rating": "ok",
+          "scores": {
+            "knowledge": 1,
+            "higher_order": 0,
+            "sel": 0
+          },
+          "feedback": "疼痛是線索之一，但頭部外傷與意識變化同樣重要。",
+          "next": "n3"
+        },
+        {
+          "id": "C",
+          "text": "請她試著站起來看看能不能走。",
+          "rating": "unsafe",
+          "retry": true,
+          "scores": {
+            "knowledge": 0,
+            "higher_order": 0,
+            "sel": 0
+          },
+          "feedback": "在未排除骨折前要求站立，可能造成更嚴重的傷害。請重新選擇。"
+        }
+      ]
+    },
+    "n3": {
+      "type": "judgment",
+      "speaker": "narrator",
+      "emotion": "calm",
+      "bloom": "L5",
+      "sel": "RD",
+      "text": "奶奶意識清楚、沒有撞到頭，但右側髖部劇痛，右腳看起來比左腳短且向外轉，無法移動右腳。你會怎麼做？",
+      "options": [
+        {
+          "id": "A",
+          "text": "疑似髖部骨折：立即撥打119並說明狀況；不搬動奶奶、維持她覺得最舒服的姿勢；用毛巾或毯子保暖；不給飲食；通報督導與家屬；陪伴並持續觀察意識與呼吸。",
+          "rating": "best",
+          "scores": {
+            "knowledge": 2,
+            "higher_order": 2,
+            "sel": 1
+          },
+          "emotion": "relieved",
+          "trust": 10,
+          "reply": "（握著你的手）幸好你在……",
+          "feedback": "完整處置：辨識骨折徵象、求救、不當搬動的預防、保暖、通報與陪伴。",
+          "next": "n4"
+        },
+        {
+          "id": "B",
+          "text": "兩個人一起把她抬到床上，再打電話。",
+          "rating": "unsafe",
+          "retry": true,
+          "scores": {
+            "knowledge": 0,
+            "higher_order": 0,
+            "sel": 0
+          },
+          "feedback": "疑似骨折時應由救護人員以適當器材搬運。請重新選擇。"
+        },
+        {
+          "id": "C",
+          "text": "幫她冰敷，觀察一晚看看。",
+          "rating": "unsafe",
+          "retry": true,
+          "scores": {
+            "knowledge": 0,
+            "higher_order": 0,
+            "sel": 0
+          },
+          "feedback": "肢體變形與無法移動是骨折警訊，需要立即就醫。請重新選擇。"
+        }
+      ]
+    },
+    "n4": {
+      "type": "knowledge",
+      "speaker": "supervisor",
+      "emotion": "calm",
+      "bloom": "L6",
+      "sel": "RD",
+      "text": "奶奶送醫後，你的事件紀錄應包含哪些內容？",
+      "options": [
+        {
+          "id": "A",
+          "text": "發生時間與地點、發現時的情形（姿勢、意識）、評估結果、採取的處置與時間、通報對象與時間、可能的環境因素（地面濕滑等），以及後續預防建議。",
+          "rating": "best",
+          "scores": {
+            "knowledge": 2,
+            "higher_order": 2,
+            "sel": 0
+          },
+          "feedback": "客觀、完整、有時間序的紀錄，能幫助團隊分析原因與預防再發生。",
+          "next": "end"
+        },
+        {
+          "id": "B",
+          "text": "寫「奶奶跌倒，已送醫」就好。",
+          "rating": "poor",
+          "scores": {
+            "knowledge": 0,
+            "higher_order": 0,
+            "sel": 0
+          },
+          "feedback": "過於簡略，無法作為後續照護與事件檢討的依據。",
+          "next": "end"
+        },
+        {
+          "id": "C",
+          "text": "因為擔心被責怪，只寫奶奶自己不小心。",
+          "rating": "unsafe",
+          "retry": true,
+          "scores": {
+            "knowledge": 0,
+            "higher_order": 0,
+            "sel": 0
+          },
+          "feedback": "紀錄必須誠實客觀。事件檢討的目的是改善系統與預防，而不是究責。請重新選擇。"
+        }
+      ]
+    }
+  },
+  "sel_reflection": "緊急事件中，我如何同時兼顧專業處置與情緒安撫？",
+  "wellbeing_task": "回顧自己的危機應變能力，寫下一項做得好的地方與一項改善目標。",
+  "ai_reflection": {
+    "case_prompt": "林奶奶在浴室滑倒，表示疼痛且無法站起。你會如何處理？",
+    "focus_keywords": [
+      "不搬動",
+      "意識",
+      "頭部",
+      "變形",
+      "骨折",
+      "119",
+      "保暖",
+      "通報",
+      "記錄",
+      "陪伴"
+    ],
+    "coach_hints": [
+      "你應如何辨識骨折、頭部外傷等危險徵象，並啟動緊急協助？",
+      "為什麼不急著扶她起來？",
+      "你如何在處理的同時安撫奶奶？"
+    ]
+  },
+  "rubric": {
+    "knowledge": "能依流程評估跌倒、辨識危險徵象與正確紀錄",
+    "higher_order": "能判斷處置層級並設計預防建議",
+    "sel": "能在緊急事件中管理壓力並安撫長者",
+    "ai_reflection": "能說明判斷依據並修正處置",
+    "engagement": "完成危機應變回顧"
+  },
+  "pass": {
+    "min_knowledge": 70
+  },
+  "safety_notes": [
+    "疑似骨折、頭部外傷或意識改變時，不要搬動長者，立即撥打119。",
+    "實際處置依機構緊急應變流程與急救訓練。"
+  ]
+}

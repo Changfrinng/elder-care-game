@@ -1,0 +1,214 @@
+{
+  "id": "W10",
+  "week": 10,
+  "title": "居家服務技巧：一日活動設計（二）",
+  "unit": "一日活動設計（二）",
+  "bloom": [
+    "L4",
+    "L5",
+    "L6"
+  ],
+  "sel": [
+    "RS",
+    "SM"
+  ],
+  "scene": "living_room",
+  "characters": [
+    "lin",
+    "supervisor"
+  ],
+  "intro": "今天原定和林奶奶一起換盆種花，但她一見到你就說膝蓋痛，不想動。",
+  "objectives": [
+    "評估疼痛程度與活動適切性",
+    "彈性調整活動強度與方式",
+    "處理計畫改變時自己的挫折感"
+  ],
+  "start": "n1",
+  "nodes": {
+    "n1": {
+      "type": "emotion",
+      "speaker": "lin",
+      "emotion": "pain",
+      "bloom": "L4",
+      "sel": "SM",
+      "text": "今天不想動，膝蓋有點痛。",
+      "options": [
+        {
+          "id": "A",
+          "text": "（雖然有點失望，先放下計畫）我先了解您的不舒服。是哪一邊？痛到什麼程度？跟平常比呢？",
+          "rating": "best",
+          "scores": {
+            "knowledge": 2,
+            "higher_order": 1,
+            "sel": 2
+          },
+          "emotion": "relieved",
+          "trust": 10,
+          "reply": "右邊，比平常痛一點，大概……十分裡面五分吧。沒有紅腫啦。",
+          "feedback": "你覺察並放下自己的失望，先評估疼痛（部位、程度、與平常比較、紅腫熱）。",
+          "next": "n2"
+        },
+        {
+          "id": "B",
+          "text": "可是我們上次說好了耶，動一動就不痛了。",
+          "rating": "poor",
+          "scores": {
+            "knowledge": 0,
+            "higher_order": 0,
+            "sel": 0
+          },
+          "emotion": "hurt",
+          "trust": -15,
+          "reply": "痛的又不是你……",
+          "feedback": "你的挫折感影響了判斷。勉強活動可能加重疼痛，也傷害信任。",
+          "next": "n2"
+        },
+        {
+          "id": "C",
+          "text": "好，那今天就取消。",
+          "rating": "ok",
+          "scores": {
+            "knowledge": 0,
+            "higher_order": 0,
+            "sel": 1
+          },
+          "emotion": "calm",
+          "trust": 0,
+          "feedback": "尊重拒絕，但沒有評估疼痛，也錯過了調整活動的機會。",
+          "next": "n2"
+        }
+      ]
+    },
+    "n2": {
+      "type": "judgment",
+      "speaker": "supervisor",
+      "emotion": "calm",
+      "bloom": "L5",
+      "sel": "RD",
+      "text": "疼痛中等、無紅腫發熱、與退化性關節炎平常的狀況類似。你如何評估今天的活動？",
+      "options": [
+        {
+          "id": "A",
+          "text": "今天不做需要站立或彎腰的換盆；改成坐姿可完成的活動，例如在桌上修剪葉子、替盆栽寫名牌；記錄疼痛情形並回報，若疼痛加劇或出現紅腫熱，應請醫護評估。",
+          "rating": "best",
+          "scores": {
+            "knowledge": 2,
+            "higher_order": 2,
+            "sel": 1
+          },
+          "feedback": "你依疼痛評估調整強度，同時保留活動意義，並建立升級處理的條件。",
+          "next": "n3"
+        },
+        {
+          "id": "B",
+          "text": "照原計畫換盆，做完就可以休息。",
+          "rating": "poor",
+          "scores": {
+            "knowledge": 0,
+            "higher_order": 0,
+            "sel": 0
+          },
+          "feedback": "未依疼痛調整，可能加重關節負擔。",
+          "next": "n3"
+        },
+        {
+          "id": "C",
+          "text": "幫她冰敷並給她止痛藥。",
+          "rating": "unsafe",
+          "retry": true,
+          "scores": {
+            "knowledge": 0,
+            "higher_order": 0,
+            "sel": 0
+          },
+          "feedback": "給藥需依醫囑；冷熱敷也應依醫護指導。請重新選擇。"
+        }
+      ]
+    },
+    "n3": {
+      "type": "dialogue",
+      "speaker": "lin",
+      "emotion": "curious",
+      "bloom": "L6",
+      "sel": "RS",
+      "text": "如果坐著也能做，我想試試看。",
+      "options": [
+        {
+          "id": "A",
+          "text": "好！我把盆栽和剪刀拿到桌上，您決定要剪哪幾片葉子，我負責遞東西。累了隨時跟我說。",
+          "rating": "best",
+          "scores": {
+            "knowledge": 1,
+            "higher_order": 1,
+            "sel": 2
+          },
+          "emotion": "happy",
+          "trust": 10,
+          "reply": "（認真修剪）這片黃了，剪掉。你看，新芽長出來了！",
+          "feedback": "長者主導、你協助，並主動提供休息的選擇。",
+          "next": "end"
+        },
+        {
+          "id": "B",
+          "text": "我幫您剪好，您看著就好。",
+          "rating": "ok",
+          "scores": {
+            "knowledge": 0,
+            "higher_order": 0,
+            "sel": 1
+          },
+          "emotion": "calm",
+          "trust": 0,
+          "feedback": "又回到代勞，奶奶失去了主導感。",
+          "next": "end"
+        },
+        {
+          "id": "C",
+          "text": "那我們做快一點，等等還要練走路。",
+          "rating": "poor",
+          "scores": {
+            "knowledge": 0,
+            "higher_order": 0,
+            "sel": 0
+          },
+          "emotion": "worried",
+          "trust": -10,
+          "feedback": "催促與追加活動，忽略了今天的疼痛狀況。",
+          "next": "end"
+        }
+      ]
+    }
+  },
+  "sel_reflection": "當原定計畫無法執行時，我會感到挫折嗎？如何調整？",
+  "wellbeing_task": "記錄彈性調整後，長者與自己的滿意程度（各1–5分）及原因。",
+  "ai_reflection": {
+    "case_prompt": "林奶奶原本願意參與園藝活動，但當天因膝蓋痛而拒絕。你會如何處理？",
+    "focus_keywords": [
+      "疼痛",
+      "部位",
+      "程度",
+      "紅腫",
+      "坐姿",
+      "調整",
+      "回報",
+      "挫折",
+      "彈性"
+    ],
+    "coach_hints": [
+      "你如何評估奶奶的疼痛？",
+      "取消、照做、調整，三種做法各有什麼後果？",
+      "當下你的挫折感是什麼？它如何影響你？"
+    ]
+  },
+  "rubric": {
+    "knowledge": "能評估疼痛並判斷活動適切性",
+    "higher_order": "能彈性調整活動並設立升級條件",
+    "sel": "能覺察自身挫折並維持合作關係",
+    "ai_reflection": "能比較不同處理方式並修正",
+    "engagement": "完成滿意度紀錄"
+  },
+  "pass": {},
+  "safety_notes": [
+    "疼痛加劇、關節紅腫熱或無法承重時，應回報醫護評估。"
+  ]
+}

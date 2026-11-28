@@ -1,0 +1,49 @@
+rules_version = '2';
+// 學生：只能新增自己的紀錄，不能讀取或修改任何人的紀錄（包括自己的，避免竄改）。
+// 教師：在 admins 集合中新增一份文件（文件ID＝教師的Gmail），即可讀取全部紀錄。
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function signedIn() { return request.auth != null; }
+    function isAdmin() {
+      return signedIn() && exists(/databases/$(database)/documents/admins/$(request.auth.token.email));
+    }
+    match /admins/{email} {
+      allow read: if signedIn() && request.auth.token.email == email;
+      allow write: if false;
+    }
+    match /users/{uid} {
+      allow read: if isAdmin() || (signedIn() && request.auth.uid == uid);
+      allow write: if signedIn() && request.auth.uid == uid;
+    }
+    match /events/{id} {
+      allow create: if signedIn() && request.resource.data.uid == request.auth.uid;
+      allow read: if isAdmin();
+      allow update, delete: if false;
+    }
+    // 使用統計：任何人可讀（登入畫面顯示）；只能把單一計數 +1
+    function incOne(f) { return request.resource.data[f] == resource.data.get(f, 0) + 1; }
+    function onlyKey(f) { return request.resource.data.diff(resource.data).affectedKeys().hasOnly([f]); }
+    match /stats/{id} {
+      allow read: if true;
+      allow create: if request.resource.data.keys().size() == 1 && request.resource.data.values().hasOnly([1])
+                    && (request.resource.data.keys().hasOnly(['views']) || (signedIn() && request.resource.data.keys().hasAny(['users', 'plays', 'completes'])));
+      allow update: if (onlyKey('views') && incOne('views'))
+                    || (signedIn() && ((onlyKey('users') && incOne('users')) || (onlyKey('plays') && incOne('plays')) || (onlyKey('completes') && incOne('completes'))));
+      allow delete: if false;
+    }
+    // SEL問卷前後測：文件ID＝uid_pre 或 uid_post。學生只能各新增一次自己的（不能修改），可讀自己的（換裝置時確認是否已填）。
+    match /surveys/{id} {
+      allow create: if signedIn() && request.resource.data.uid == request.auth.uid
+                    && request.resource.data.phase in ['pre', 'post']
+                    && id == request.auth.uid + '_' + request.resource.data.phase
+                    && request.resource.data.answers is map && request.resource.data.answers.size() <= 60;
+      allow read: if isAdmin() || (signedIn() && (id == request.auth.uid + '_pre' || id == request.auth.uid + '_post'));
+      allow update, delete: if false;
+    }
+    match /sessions/{id} {
+      allow create, update: if signedIn() && request.resource.data.uid == request.auth.uid;
+      allow read: if isAdmin();
+      allow delete: if false;
+    }
+  }
+}

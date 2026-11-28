@@ -1,0 +1,261 @@
+{
+  "id": "W11",
+  "week": 11,
+  "title": "身體清潔與舒適",
+  "unit": "身體清潔與舒適",
+  "bloom": [
+    "L3",
+    "L4",
+    "L5"
+  ],
+  "sel": [
+    "SO",
+    "RS"
+  ],
+  "scene": "bathroom",
+  "characters": [
+    "lin",
+    "supervisor"
+  ],
+  "intro": "照護計畫中安排今天協助林奶奶洗澡，但她一聽到就搖頭。",
+  "objectives": [
+    "探索拒絕清潔的可能原因",
+    "選擇安全的清潔程序（水溫、防滑、保暖、坐姿）",
+    "維護隱私、舒適與自主權",
+    "長者仍拒絕時的處理與記錄"
+  ],
+  "start": "n1",
+  "nodes": {
+    "n1": {
+      "type": "dialogue",
+      "speaker": "lin",
+      "emotion": "embarrassed",
+      "bloom": "L4",
+      "sel": "SO",
+      "text": "我不習慣讓別人幫我洗澡。",
+      "options": [
+        {
+          "id": "A",
+          "text": "保持清潔很重要，希望您配合一下。",
+          "rating": "ok",
+          "scores": {
+            "knowledge": 1,
+            "higher_order": 0,
+            "sel": 0
+          },
+          "emotion": "defensive",
+          "trust": -5,
+          "reply": "我知道重要啊……",
+          "feedback": "你注意到清潔需求，但沒有探索她拒絕的原因：害羞、怕跌倒，還是不想失去自主？",
+          "next": "n2"
+        },
+        {
+          "id": "B",
+          "text": "我理解您會不自在。可以告訴我，是哪部分讓您比較擔心嗎？我們先討論您願意接受哪些協助。",
+          "rating": "best",
+          "scores": {
+            "knowledge": 1,
+            "higher_order": 2,
+            "sel": 2
+          },
+          "emotion": "relieved",
+          "trust": 15,
+          "reply": "被看光光很難為情……而且浴室滑，我也怕跌倒。",
+          "feedback": "你承接了情緒並探索原因，找到了「隱私」與「怕跌倒」兩個需求。",
+          "next": "n2"
+        },
+        {
+          "id": "C",
+          "text": "那今天就不洗了。",
+          "rating": "poor",
+          "scores": {
+            "knowledge": 0,
+            "higher_order": 0,
+            "sel": 1
+          },
+          "emotion": "calm",
+          "trust": 0,
+          "feedback": "尊重拒絕，但未了解原因，也沒有提供替代方案（如擦澡、局部清潔）。",
+          "next": "n2"
+        }
+      ]
+    },
+    "n2": {
+      "type": "knowledge",
+      "speaker": "supervisor",
+      "emotion": "calm",
+      "bloom": "L3",
+      "sel": "RD",
+      "text": "下列哪一組準備最符合安全清潔程序？",
+      "options": [
+        {
+          "id": "A",
+          "text": "先調室溫與關窗、準備好用物；用手肘或溫度計確認水溫溫和不燙；浴室鋪防滑墊、使用洗澡椅與扶手；先放冷水再加熱水；全程不離開長者。",
+          "rating": "best",
+          "scores": {
+            "knowledge": 2,
+            "higher_order": 1,
+            "sel": 0
+          },
+          "feedback": "正確。保暖、防燙、防滑、坐姿與全程陪伴，是洗澡安全的關鍵。",
+          "next": "n3"
+        },
+        {
+          "id": "B",
+          "text": "讓長者站著淋浴比較快。",
+          "rating": "poor",
+          "scores": {
+            "knowledge": 0,
+            "higher_order": 0,
+            "sel": 0
+          },
+          "feedback": "奶奶有關節退化與跌倒擔憂，站立淋浴風險高，應使用洗澡椅。",
+          "next": "n3"
+        },
+        {
+          "id": "C",
+          "text": "準備好後，讓長者自己洗，我在客廳等。",
+          "rating": "unsafe",
+          "retry": true,
+          "scores": {
+            "knowledge": 0,
+            "higher_order": 0,
+            "sel": 0
+          },
+          "feedback": "浴室是跌倒與燙傷高風險處，不應離開。可以背對或在門邊保護隱私，但仍需在場。請重新選擇。"
+        }
+      ]
+    },
+    "n3": {
+      "type": "plan",
+      "speaker": "lin",
+      "emotion": "embarrassed",
+      "bloom": "L5",
+      "sel": "RS",
+      "text": "如果能讓我自己完成一部分，我比較安心。",
+      "options": [
+        {
+          "id": "A",
+          "text": "好。您坐在洗澡椅上，前面和手臂您自己洗；背部和腳我來幫忙。沒洗到的地方用大毛巾蓋著，我會先說明再動作。",
+          "rating": "best",
+          "scores": {
+            "knowledge": 2,
+            "higher_order": 2,
+            "sel": 2
+          },
+          "emotion": "relieved",
+          "trust": 15,
+          "reply": "這樣好多了。",
+          "feedback": "依能力分工、遮蓋保護隱私、先告知再碰觸，兼顧安全、尊嚴與自主。",
+          "next": "n4"
+        },
+        {
+          "id": "B",
+          "text": "全部我來比較快，您閉上眼睛就不會不好意思了。",
+          "rating": "poor",
+          "scores": {
+            "knowledge": 0,
+            "higher_order": 0,
+            "sel": 0
+          },
+          "emotion": "hurt",
+          "trust": -15,
+          "feedback": "忽略了奶奶明確表達的意願，也剝奪了自我照顧的能力。",
+          "next": "n4"
+        },
+        {
+          "id": "C",
+          "text": "那您全部自己洗，我在門外等，有事叫我。",
+          "rating": "ok",
+          "scores": {
+            "knowledge": 0,
+            "higher_order": 0,
+            "sel": 1
+          },
+          "emotion": "calm",
+          "trust": 5,
+          "feedback": "尊重自主，但背部與足部清潔需要協助，且門外等待時跌倒風險無法即時處理。",
+          "next": "n4"
+        }
+      ]
+    },
+    "n4": {
+      "type": "judgment",
+      "speaker": "supervisor",
+      "emotion": "calm",
+      "bloom": "L5",
+      "sel": "RD",
+      "text": "假設某天奶奶仍堅持不洗澡，你會如何處理？",
+      "options": [
+        {
+          "id": "A",
+          "text": "尊重當下決定，提供替代選項（擦澡、洗腳、只洗頭），觀察皮膚狀況；記錄拒絕原因與替代處理，回報督導，下次換時段或方式再討論。",
+          "rating": "best",
+          "scores": {
+            "knowledge": 2,
+            "higher_order": 2,
+            "sel": 1
+          },
+          "feedback": "尊重、替代、觀察、記錄、回報、再嘗試，是處理照護拒絕的完整流程。",
+          "next": "end"
+        },
+        {
+          "id": "B",
+          "text": "打電話叫女兒來說服她。",
+          "rating": "ok",
+          "scores": {
+            "knowledge": 0,
+            "higher_order": 1,
+            "sel": 0
+          },
+          "feedback": "家屬可以協助，但「說服」可能變成施壓。先尊重並了解原因。",
+          "next": "end"
+        },
+        {
+          "id": "C",
+          "text": "不用記錄，反正下次再洗就好。",
+          "rating": "poor",
+          "scores": {
+            "knowledge": 0,
+            "higher_order": 0,
+            "sel": 0
+          },
+          "feedback": "拒絕照護需要記錄，以便團隊追蹤長者狀況與調整照護方式。",
+          "next": "end"
+        }
+      ]
+    }
+  },
+  "sel_reflection": "如果我是接受照護的人，我希望照護者如何對待我？",
+  "wellbeing_task": "記錄一次維護長者尊嚴的成功互動。",
+  "ai_reflection": {
+    "case_prompt": "林奶奶拒絕洗澡，你會如何處理？",
+    "focus_keywords": [
+      "原因",
+      "害羞",
+      "跌倒",
+      "隱私",
+      "毛巾",
+      "水溫",
+      "洗澡椅",
+      "自己洗",
+      "記錄"
+    ],
+    "coach_hints": [
+      "林奶奶拒絕的原因可能是害羞、害怕跌倒，還是不希望失去自主權？你可以如何確認？",
+      "如何確認她的清潔安全？",
+      "如果她仍然拒絕，你會如何處理並記錄？"
+    ]
+  },
+  "rubric": {
+    "knowledge": "能說出安全清潔程序",
+    "higher_order": "能分析拒絕原因並設計分工方案",
+    "sel": "能維護隱私、尊嚴與自主",
+    "ai_reflection": "能從「要求配合」修正為「探索原因與提供選擇」",
+    "engagement": "完成尊嚴互動紀錄"
+  },
+  "pass": {},
+  "safety_notes": [
+    "洗澡時注意水溫防燙、地面防滑與保暖，全程不離開長者。"
+  ]
+}

@@ -1,0 +1,69 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "高齡照護情境遊戲：每週關卡",
+  "type": "object",
+  "required": ["id", "week", "title", "bloom", "sel", "scene", "intro", "start", "nodes", "sel_reflection", "wellbeing_task", "ai_reflection", "rubric"],
+  "properties": {
+    "id": { "type": "string", "pattern": "^W\\d{2}$", "description": "關卡編號" },
+    "week": { "type": "integer", "minimum": 1, "maximum": 18 },
+    "title": { "type": "string", "description": "關卡主題" },
+    "unit": { "type": "string", "description": "對應課程單元" },
+    "bloom": { "type": "array", "items": { "enum": ["L1", "L2", "L3", "L4", "L5", "L6"] }, "description": "Bloom認知層次" },
+    "sel": { "type": "array", "items": { "enum": ["SA", "SM", "SO", "RS", "RD"] }, "description": "SEL能力（自我覺察、自我管理、社會覺察、人際關係、負責任決策）" },
+    "scene": { "enum": ["care_center", "living_room", "kitchen", "bathroom"], "description": "3D場景代碼" },
+    "characters": { "type": "array", "items": { "type": "string" } },
+    "intro": { "type": "string", "description": "情境背景" },
+    "objectives": { "type": "array", "items": { "type": "string" } },
+    "start": { "type": "string", "description": "起始節點id" },
+    "nodes": {
+      "type": "object", "minProperties": 3, "maxProperties": 5,
+      "additionalProperties": {
+        "type": "object",
+        "required": ["type", "speaker", "text", "options"],
+        "properties": {
+          "type": { "enum": ["dialogue", "knowledge", "judgment", "emotion", "plan"], "description": "對話回應／專業知識／臨床判斷／情緒覺察／方案設計" },
+          "speaker": { "type": "string" },
+          "emotion": { "type": "string", "description": "說話者此刻的情緒（見 game_config.emotions）" },
+          "bloom": { "type": "string" },
+          "sel": { "type": "string" },
+          "text": { "type": "string" },
+          "options": {
+            "type": "array", "minItems": 2,
+            "items": {
+              "type": "object",
+              "required": ["id", "text", "rating", "scores", "feedback"],
+              "properties": {
+                "id": { "type": "string" },
+                "text": { "type": "string" },
+                "rating": { "enum": ["best", "ok", "poor", "unsafe"] },
+                "scores": {
+                  "type": "object", "required": ["knowledge", "higher_order", "sel"],
+                  "properties": { "knowledge": { "type": "integer" }, "higher_order": { "type": "integer" }, "sel": { "type": "integer" } }
+                },
+                "emotion": { "type": "string", "description": "選擇後林奶奶（或說話者）的情緒變化" },
+                "trust": { "type": "integer", "description": "信任值變化" },
+                "reply": { "type": "string", "description": "角色回應台詞" },
+                "feedback": { "type": "string", "description": "AI督導即時回饋" },
+                "next": { "type": "string", "description": "下一節點id，或 end" },
+                "retry": { "type": "boolean", "description": "不安全選項：回饋後須重選同一節點" }
+              }
+            }
+          }
+        }
+      }
+    },
+    "sel_reflection": { "type": "string" },
+    "wellbeing_task": { "type": "string" },
+    "ai_reflection": {
+      "type": "object",
+      "properties": {
+        "case_prompt": { "type": "string" },
+        "focus_keywords": { "type": "array", "items": { "type": "string" } },
+        "coach_hints": { "type": "array", "items": { "type": "string" } }
+      }
+    },
+    "rubric": { "type": "object", "description": "五項評分面向的本週評分規準" },
+    "pass": { "type": "object", "description": "覆寫 game_config.default_pass 的通關條件" },
+    "safety_notes": { "type": "array", "items": { "type": "string" } }
+  }
+}

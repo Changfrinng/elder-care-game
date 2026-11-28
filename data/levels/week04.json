@@ -1,0 +1,263 @@
+{
+  "id": "W04",
+  "week": 4,
+  "title": "飲食與營養",
+  "unit": "飲食與營養",
+  "bloom": [
+    "L2",
+    "L3",
+    "L4"
+  ],
+  "sel": [
+    "SO",
+    "RD"
+  ],
+  "scene": "kitchen",
+  "characters": [
+    "lin",
+    "supervisor"
+  ],
+  "intro": "林奶奶有高血壓，但餐桌上每天都有醬菜、豆腐乳和鹹魚。她說這些是她從小吃到大的味道。",
+  "objectives": [
+    "說明高血壓長者的飲食原則（限鈉、均衡、足夠蛋白質與蔬果）",
+    "評估飲食習慣與健康風險",
+    "尊重飲食文化並與長者共同調整",
+    "設計長者願意嘗試的健康餐盤"
+  ],
+  "start": "n1",
+  "nodes": {
+    "n1": {
+      "type": "dialogue",
+      "speaker": "lin",
+      "emotion": "defensive",
+      "bloom": "L3",
+      "sel": "RS",
+      "text": "我吃了一輩子的醬菜，為什麼現在不能吃？",
+      "options": [
+        {
+          "id": "A",
+          "text": "醫生說不能吃就是不能吃，我幫您全部丟掉。",
+          "rating": "poor",
+          "scores": {
+            "knowledge": 1,
+            "higher_order": 0,
+            "sel": 0
+          },
+          "emotion": "hurt",
+          "trust": -15,
+          "reply": "那是我的東西，你憑什麼丟！",
+          "feedback": "強制禁止會破壞信任，也可能讓長者偷偷吃。改變需要長者理解與參與。",
+          "next": "n2"
+        },
+        {
+          "id": "B",
+          "text": "那您喜歡就吃吧，我們不要談這個。",
+          "rating": "poor",
+          "scores": {
+            "knowledge": 0,
+            "higher_order": 0,
+            "sel": 1
+          },
+          "emotion": "calm",
+          "trust": 0,
+          "reply": "對嘛。",
+          "feedback": "避開健康問題看似尊重，但沒有提供資訊讓奶奶做知情決定，是一種疏忽。",
+          "next": "n2"
+        },
+        {
+          "id": "C",
+          "text": "這些是您很熟悉的味道。醬菜鈉含量高，可能讓血壓更難控制。我們可以一起想想，怎麼慢慢調整、還能保留您喜歡的味道？",
+          "rating": "best",
+          "scores": {
+            "knowledge": 2,
+            "higher_order": 1,
+            "sel": 2
+          },
+          "emotion": "hopeful",
+          "trust": 15,
+          "reply": "如果可以慢慢改，我願意試試看。",
+          "feedback": "你承認了飲食的情感意義，說明了原因，並邀請共同決定。",
+          "next": "n2"
+        }
+      ]
+    },
+    "n2": {
+      "type": "knowledge",
+      "speaker": "supervisor",
+      "emotion": "calm",
+      "bloom": "L2",
+      "sel": "RD",
+      "text": "下列哪一項最符合高血壓長者的飲食原則？",
+      "options": [
+        {
+          "id": "A",
+          "text": "減少醃製與加工食品、多蔬果與全穀、攝取足夠蛋白質，並依醫囑或營養師建議控制鈉攝取。",
+          "rating": "best",
+          "scores": {
+            "knowledge": 2,
+            "higher_order": 1,
+            "sel": 0
+          },
+          "feedback": "正確。減鈉與均衡飲食（如得舒飲食原則）有助血壓控制；長者也要避免蛋白質攝取不足。",
+          "next": "n3"
+        },
+        {
+          "id": "B",
+          "text": "完全不吃鹽，越淡越好。",
+          "rating": "poor",
+          "scores": {
+            "knowledge": 0,
+            "higher_order": 0,
+            "sel": 0
+          },
+          "feedback": "過度限鹽可能使食慾更差、進食量下降，長者反而有營養不良風險。重點是適量與替代調味。",
+          "next": "n3"
+        },
+        {
+          "id": "C",
+          "text": "只要按時吃降血壓藥，飲食不用調整。",
+          "rating": "poor",
+          "scores": {
+            "knowledge": 0,
+            "higher_order": 0,
+            "sel": 0
+          },
+          "feedback": "藥物與生活型態調整是相輔相成的，飲食仍很重要。",
+          "next": "n3"
+        }
+      ]
+    },
+    "n3": {
+      "type": "judgment",
+      "speaker": "supervisor",
+      "emotion": "calm",
+      "bloom": "L4",
+      "sel": "RD",
+      "text": "分析奶奶的情況：她食慾已偏差（第3週），又需要減鈉。下列哪一項分析最完整？",
+      "options": [
+        {
+          "id": "A",
+          "text": "需在減鈉與維持食慾間取得平衡：可用蔥薑蒜、香草、檸檬等天然調味增加風味，逐步減少醬菜份量，同時觀察進食量是否下降。",
+          "rating": "best",
+          "scores": {
+            "knowledge": 2,
+            "higher_order": 2,
+            "sel": 1
+          },
+          "feedback": "很好。你看見了兩個目標之間的張力，並提出可監測的漸進策略。",
+          "next": "n4"
+        },
+        {
+          "id": "B",
+          "text": "血壓最重要，食慾差就算了。",
+          "rating": "poor",
+          "scores": {
+            "knowledge": 0,
+            "higher_order": 0,
+            "sel": 0
+          },
+          "feedback": "長者營養不良同樣是重要風險，不能只顧一個指標。",
+          "next": "n4"
+        },
+        {
+          "id": "C",
+          "text": "食慾最重要，鹹的就讓她多吃。",
+          "rating": "poor",
+          "scores": {
+            "knowledge": 0,
+            "higher_order": 0,
+            "sel": 0
+          },
+          "feedback": "這忽略了高血壓的健康風險。兩者需要整合考量。",
+          "next": "n4"
+        }
+      ]
+    },
+    "n4": {
+      "type": "plan",
+      "speaker": "lin",
+      "emotion": "curious",
+      "bloom": "L5",
+      "sel": "RS",
+      "text": "那你說，我明天中午可以吃什麼？",
+      "options": [
+        {
+          "id": "A",
+          "text": "糙米飯半碗、清蒸魚、燙青菜淋一點香油和蒜末、一小碟您喜歡的醬菜（比平常少一半），再加一份水果。您覺得呢？",
+          "rating": "best",
+          "scores": {
+            "knowledge": 2,
+            "higher_order": 2,
+            "sel": 2
+          },
+          "emotion": "happy",
+          "trust": 10,
+          "reply": "還可以留一點醬菜喔？那好，我試試看。",
+          "feedback": "均衡、可接受、保留部分偏好，並詢問奶奶意見，是共同決策的好例子。",
+          "next": "end"
+        },
+        {
+          "id": "B",
+          "text": "白飯配水煮青菜，什麼調味都不要。",
+          "rating": "poor",
+          "scores": {
+            "knowledge": 0,
+            "higher_order": 0,
+            "sel": 0
+          },
+          "emotion": "sad",
+          "trust": -10,
+          "reply": "這樣怎麼吃得下去……",
+          "feedback": "缺乏蛋白質，也沒有考慮奶奶的口味，很可能讓她吃更少。",
+          "next": "end"
+        },
+        {
+          "id": "C",
+          "text": "叫便當外送就好，比較方便。",
+          "rating": "ok",
+          "scores": {
+            "knowledge": 0,
+            "higher_order": 0,
+            "sel": 0
+          },
+          "emotion": "calm",
+          "trust": 0,
+          "reply": "便當喔，都很鹹耶。",
+          "feedback": "方便但無法掌握鈉含量，也沒有讓奶奶參與。",
+          "next": "end"
+        }
+      ]
+    }
+  },
+  "sel_reflection": "如何在尊重個人飲食文化與維護健康之間取得平衡？",
+  "wellbeing_task": "與林奶奶共同設計一份她願意嘗試的健康餐盤，並寫下她的回應。",
+  "ai_reflection": {
+    "case_prompt": "林奶奶喜歡吃醃製食品，但需要控制血壓。你會怎麼和她討論飲食調整？",
+    "focus_keywords": [
+      "鈉",
+      "醃製",
+      "均衡",
+      "蛋白質",
+      "文化",
+      "共同決定",
+      "漸進",
+      "食慾"
+    ],
+    "coach_hints": [
+      "奶奶的飲食習慣對她代表什麼意義？",
+      "完全禁止與漸進調整，哪一個比較可能長期維持？",
+      "你會怎麼確認調整後她的進食量沒有下降？"
+    ]
+  },
+  "rubric": {
+    "knowledge": "能說明高血壓飲食原則與高齡營養需求",
+    "higher_order": "能分析減鈉與維持食慾之間的平衡並設計餐盤",
+    "sel": "尊重飲食文化，以共同決策方式溝通",
+    "ai_reflection": "能比較強制、迴避與共同調整三種做法",
+    "engagement": "完成健康餐盤設計"
+  },
+  "pass": {},
+  "safety_notes": [
+    "實際飲食限制（如鈉、水分、鉀）應依醫囑或營養師建議。"
+  ]
+}

@@ -1,0 +1,283 @@
+{
+  "_說明": "社會情緒學習（SEL）問卷，依《教學實踐問卷116》第三節25題。於遊戲內前測（第一次開始任務前）與後測（完成第16週後）各施測一次。修改題目後請執行 python3 tools/build.py。",
+  "id": "sel25",
+  "version": "116-v1",
+  "title": "社會情緒學習（SEL）問卷",
+  "source": "依CASEL五大核心能力，參考Zhou與Ee（2012）SECQ及Tan等人（2025）C-SECQ，配合居家照顧與技巧課程自行擬定（非原量表逐字翻譯）。",
+  "instructions": "請依據您目前的學習經驗及個人感受，選擇最符合自身情況的選項。答案沒有對錯之分。",
+  "scale": [
+    {
+      "value": 1,
+      "label": "非常不同意"
+    },
+    {
+      "value": 2,
+      "label": "不同意"
+    },
+    {
+      "value": 3,
+      "label": "普通"
+    },
+    {
+      "value": 4,
+      "label": "同意"
+    },
+    {
+      "value": 5,
+      "label": "非常同意"
+    }
+  ],
+  "phases": {
+    "pre": {
+      "label": "前測",
+      "intro": "開始第一週任務前，請先完成這份問卷（約5分鐘，共25題）。"
+    },
+    "post": {
+      "label": "後測",
+      "intro": "這是學期末的後測：請再填一次學期初的同一份問卷，了解你這學期的改變（約5分鐘，共25題）。"
+    }
+  },
+  "pre_required": true,
+  "post_unlock_level": "W16",
+  "show_dimensions_to_students": false,
+  "dimensions": [
+    {
+      "id": "self_awareness",
+      "label": "自我覺察",
+      "en": "Self-awareness",
+      "items": [
+        "q1",
+        "q2",
+        "q3",
+        "q4",
+        "q5"
+      ]
+    },
+    {
+      "id": "self_management",
+      "label": "自我管理",
+      "en": "Self-management",
+      "items": [
+        "q6",
+        "q7",
+        "q8",
+        "q9",
+        "q10"
+      ]
+    },
+    {
+      "id": "social_awareness",
+      "label": "社會覺察",
+      "en": "Social awareness",
+      "items": [
+        "q11",
+        "q12",
+        "q13",
+        "q14",
+        "q15"
+      ]
+    },
+    {
+      "id": "relationship_skills",
+      "label": "人際關係技巧",
+      "en": "Relationship skills",
+      "items": [
+        "q16",
+        "q17",
+        "q18",
+        "q19",
+        "q20"
+      ]
+    },
+    {
+      "id": "responsible_decision",
+      "label": "負責任的決策",
+      "en": "Responsible decision-making",
+      "items": [
+        "q21",
+        "q22",
+        "q23",
+        "q24",
+        "q25"
+      ]
+    }
+  ],
+  "items": [
+    {
+      "id": "q1",
+      "no": 1,
+      "dimension": "self_awareness",
+      "text": "我能辨識自己在學習過程中的情緒。",
+      "reverse": false
+    },
+    {
+      "id": "q2",
+      "no": 2,
+      "dimension": "self_awareness",
+      "text": "我能了解自己的情緒產生的原因。",
+      "reverse": false
+    },
+    {
+      "id": "q3",
+      "no": 3,
+      "dimension": "self_awareness",
+      "text": "我能了解自己在學習上的優勢與不足。",
+      "reverse": false
+    },
+    {
+      "id": "q4",
+      "no": 4,
+      "dimension": "self_awareness",
+      "text": "我能察覺自己的情緒如何影響學習行為。",
+      "reverse": false
+    },
+    {
+      "id": "q5",
+      "no": 5,
+      "dimension": "self_awareness",
+      "text": "我能透過自我反思了解自己的學習需求。",
+      "reverse": false
+    },
+    {
+      "id": "q6",
+      "no": 6,
+      "dimension": "self_management",
+      "text": "當面對學習困難時，我能適當調整自己的情緒。",
+      "reverse": false
+    },
+    {
+      "id": "q7",
+      "no": 7,
+      "dimension": "self_management",
+      "text": "當學習過程中遇到壓力時，我能使自己保持冷靜。",
+      "reverse": false
+    },
+    {
+      "id": "q8",
+      "no": 8,
+      "dimension": "self_management",
+      "text": "我能設定適合自己的學習目標。",
+      "reverse": false
+    },
+    {
+      "id": "q9",
+      "no": 9,
+      "dimension": "self_management",
+      "text": "即使遇到學習挫折，我仍能持續努力。",
+      "reverse": false
+    },
+    {
+      "id": "q10",
+      "no": 10,
+      "dimension": "self_management",
+      "text": "我能適當管理自己的時間與學習行為。",
+      "reverse": false
+    },
+    {
+      "id": "q11",
+      "no": 11,
+      "dimension": "social_awareness",
+      "text": "我能理解他人在不同情境中的情緒感受。",
+      "reverse": false
+    },
+    {
+      "id": "q12",
+      "no": 12,
+      "dimension": "social_awareness",
+      "text": "我能站在他人的立場思考問題。",
+      "reverse": false
+    },
+    {
+      "id": "q13",
+      "no": 13,
+      "dimension": "social_awareness",
+      "text": "我能尊重他人不同的想法與價值觀。",
+      "reverse": false
+    },
+    {
+      "id": "q14",
+      "no": 14,
+      "dimension": "social_awareness",
+      "text": "我能理解高齡者及家庭照顧者的情緒需求。",
+      "reverse": false
+    },
+    {
+      "id": "q15",
+      "no": 15,
+      "dimension": "social_awareness",
+      "text": "我能察覺他人需要關懷或協助的情況。",
+      "reverse": false
+    },
+    {
+      "id": "q16",
+      "no": 16,
+      "dimension": "relationship_skills",
+      "text": "我能清楚表達自己的想法與感受。",
+      "reverse": false
+    },
+    {
+      "id": "q17",
+      "no": 17,
+      "dimension": "relationship_skills",
+      "text": "我能耐心傾聽他人的意見。",
+      "reverse": false
+    },
+    {
+      "id": "q18",
+      "no": 18,
+      "dimension": "relationship_skills",
+      "text": "我能與同儕有效合作，完成共同的學習任務。",
+      "reverse": false
+    },
+    {
+      "id": "q19",
+      "no": 19,
+      "dimension": "relationship_skills",
+      "text": "當與他人意見不同時，我能透過適當的溝通解決問題。",
+      "reverse": false
+    },
+    {
+      "id": "q20",
+      "no": 20,
+      "dimension": "relationship_skills",
+      "text": "當遇到困難時，我能主動尋求他人的協助。",
+      "reverse": false
+    },
+    {
+      "id": "q21",
+      "no": 21,
+      "dimension": "responsible_decision",
+      "text": "我在做決定前，能考量不同解決方案的優缺點。",
+      "reverse": false
+    },
+    {
+      "id": "q22",
+      "no": 22,
+      "dimension": "responsible_decision",
+      "text": "我能考量自己的決定可能對他人造成的影響。",
+      "reverse": false
+    },
+    {
+      "id": "q23",
+      "no": 23,
+      "dimension": "responsible_decision",
+      "text": "我能依據可靠的資訊及專業知識做出決定。",
+      "reverse": false
+    },
+    {
+      "id": "q24",
+      "no": 24,
+      "dimension": "responsible_decision",
+      "text": "我能在照護情境中做出兼顧安全、倫理及他人需求的決定。",
+      "reverse": false
+    },
+    {
+      "id": "q25",
+      "no": 25,
+      "dimension": "responsible_decision",
+      "text": "我願意對自己的決定及行為負責。",
+      "reverse": false
+    }
+  ],
+  "scoring": "所有題項皆為正向計分，無反向題。各構面5–25分（平均1–5），總分25–125（平均1–5）。"
+}

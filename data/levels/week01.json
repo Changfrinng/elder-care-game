@@ -1,0 +1,296 @@
+{
+  "id": "W01",
+  "week": 1,
+  "title": "進入高齡照護世界",
+  "unit": "課程介紹",
+  "bloom": [
+    "L1",
+    "L2"
+  ],
+  "sel": [
+    "SA"
+  ],
+  "scene": "care_center",
+  "characters": [
+    "supervisor",
+    "lin"
+  ],
+  "intro": "你第一次走進虛擬居家照護中心。AI督導將向你說明照護任務，並介紹你接下來15週要陪伴的長者：林奶奶。",
+  "objectives": [
+    "說出高齡照護的基本目標（安全、健康、尊嚴、自主、生活品質）",
+    "辨認照護實習生的角色責任與界線",
+    "說出居家照護的基本安全原則",
+    "覺察自己面對陌生長者時的情緒"
+  ],
+  "start": "n1",
+  "nodes": {
+    "n1": {
+      "type": "dialogue",
+      "speaker": "supervisor",
+      "emotion": "calm",
+      "bloom": "L2",
+      "sel": "SA",
+      "text": "歡迎加入居家照護團隊。開始之前我想先問你：你認為好的高齡照護，最重要的是什麼？",
+      "options": [
+        {
+          "id": "A",
+          "text": "完成工作效率，把該做的照護項目準時做完。",
+          "rating": "ok",
+          "scores": {
+            "knowledge": 1,
+            "higher_order": 0,
+            "sel": 0
+          },
+          "feedback": "效率與守時很重要，但若只看任務是否完成，容易忽略長者的感受與意願。好的照護同時關照身體、情緒與尊嚴。",
+          "next": "n2"
+        },
+        {
+          "id": "B",
+          "text": "尊重長者的需求與意願，在安全的前提下支持他們過自己想要的生活。",
+          "rating": "best",
+          "scores": {
+            "knowledge": 2,
+            "higher_order": 1,
+            "sel": 2
+          },
+          "feedback": "很好。以人為中心的照護，是在安全的前提下尊重長者的需求、選擇與尊嚴。除了照顧身體，長者的情緒與尊嚴也同樣重要。",
+          "next": "n2"
+        },
+        {
+          "id": "C",
+          "text": "長者能力退化了，由我完全替長者決定比較安全。",
+          "rating": "poor",
+          "scores": {
+            "knowledge": 0,
+            "higher_order": 0,
+            "sel": 0
+          },
+          "feedback": "替長者做所有決定，可能剝奪自主權，也會加速功能退化與無力感。除非經過正式評估確認其決策能力受限，否則應讓長者參與決定。",
+          "next": "n2"
+        }
+      ]
+    },
+    "n2": {
+      "type": "knowledge",
+      "speaker": "supervisor",
+      "emotion": "calm",
+      "bloom": "L1",
+      "sel": "RD",
+      "text": "身為實習生，下列哪一項是你的角色責任？",
+      "options": [
+        {
+          "id": "A",
+          "text": "觀察長者狀況、依照護計畫提供協助，發現異常時向督導或護理人員回報並記錄。",
+          "rating": "best",
+          "scores": {
+            "knowledge": 2,
+            "higher_order": 1,
+            "sel": 1
+          },
+          "feedback": "正確。實習生的核心責任是觀察、在授權範圍內執行照護、即時回報與確實記錄。",
+          "next": "n3"
+        },
+        {
+          "id": "B",
+          "text": "長者不舒服時，自行調整他的藥物劑量。",
+          "rating": "unsafe",
+          "retry": true,
+          "scores": {
+            "knowledge": 0,
+            "higher_order": 0,
+            "sel": 0
+          },
+          "feedback": "這超出照護實習生的職責範圍。藥物調整必須由醫師決定，你應觀察、回報並記錄。請重新選擇。"
+        },
+        {
+          "id": "C",
+          "text": "只要把照護項目做完就好，長者的情緒不是我的工作。",
+          "rating": "poor",
+          "scores": {
+            "knowledge": 0,
+            "higher_order": 0,
+            "sel": 0
+          },
+          "feedback": "情緒與心理社會需求是整體照護的一部分。觀察並回應長者的情緒，也是你的責任。",
+          "next": "n3"
+        }
+      ]
+    },
+    "n3": {
+      "type": "knowledge",
+      "speaker": "supervisor",
+      "emotion": "calm",
+      "bloom": "L1",
+      "sel": "RD",
+      "text": "進入長者家中提供服務前，哪一組做法最符合基本安全原則？",
+      "options": [
+        {
+          "id": "A",
+          "text": "洗手、確認長者身分與今日照護項目、觀察環境是否有危險因子。",
+          "rating": "best",
+          "scores": {
+            "knowledge": 2,
+            "higher_order": 1,
+            "sel": 0
+          },
+          "feedback": "正確。手部衛生、身分與照護項目確認、環境安全檢查，是每次服務的基本安全步驟。",
+          "next": "n4"
+        },
+        {
+          "id": "B",
+          "text": "為了節省時間，直接開始做事，有問題再說。",
+          "rating": "poor",
+          "scores": {
+            "knowledge": 0,
+            "higher_order": 0,
+            "sel": 0
+          },
+          "feedback": "跳過確認步驟可能造成感染、錯誤照護或忽略跌倒風險。安全步驟不能省略。",
+          "next": "n4"
+        },
+        {
+          "id": "C",
+          "text": "先跟長者聊天建立關係，安全檢查等之後有空再做。",
+          "rating": "ok",
+          "scores": {
+            "knowledge": 1,
+            "higher_order": 0,
+            "sel": 1
+          },
+          "feedback": "建立關係很重要，但安全檢查應同時進行，而不是延後。可以邊打招呼邊觀察環境。",
+          "next": "n4"
+        }
+      ]
+    },
+    "n4": {
+      "type": "emotion",
+      "speaker": "supervisor",
+      "emotion": "calm",
+      "bloom": "L2",
+      "sel": "SA",
+      "text": "等一下你就要第一次和林奶奶見面。想像那個時刻，你最可能出現哪種情緒？你打算怎麼面對它？",
+      "options": [
+        {
+          "id": "A",
+          "text": "我會有點緊張，怕說錯話。我會先深呼吸，承認自己緊張，並專心聽奶奶說話。",
+          "rating": "best",
+          "scores": {
+            "knowledge": 0,
+            "higher_order": 1,
+            "sel": 2
+          },
+          "feedback": "很好的自我覺察。能說出自己的情緒並有調節方法，是穩定照護的第一步。",
+          "next": "n5"
+        },
+        {
+          "id": "B",
+          "text": "我不會有任何情緒，照護者應該保持專業。",
+          "rating": "poor",
+          "scores": {
+            "knowledge": 0,
+            "higher_order": 0,
+            "sel": 0
+          },
+          "feedback": "專業不等於沒有情緒。否認情緒反而可能讓壓力在不知不覺中影響判斷。試著覺察並命名它。",
+          "next": "n5"
+        },
+        {
+          "id": "C",
+          "text": "很緊張，我想先請別人幫我開場就好。",
+          "rating": "ok",
+          "scores": {
+            "knowledge": 0,
+            "higher_order": 0,
+            "sel": 1
+          },
+          "feedback": "你能覺察緊張，這很好。尋求協助也是可以的，但也可以試著找出讓自己能踏出第一步的小方法。",
+          "next": "n5"
+        }
+      ]
+    },
+    "n5": {
+      "type": "dialogue",
+      "speaker": "lin",
+      "emotion": "worried",
+      "bloom": "L3",
+      "sel": "RS",
+      "text": "（林奶奶坐在沙發上，打量著你）你就是新來的實習生喔？這麼年輕，會不會照顧人啊？",
+      "options": [
+        {
+          "id": "A",
+          "text": "林奶奶好，我是實習生小安。我還在學習，有什麼您習慣的方式，都可以告訴我。",
+          "rating": "best",
+          "scores": {
+            "knowledge": 1,
+            "higher_order": 1,
+            "sel": 2
+          },
+          "emotion": "relieved",
+          "trust": 15,
+          "reply": "嗯，願意聽我說就好。我叫你小安喔。",
+          "feedback": "主動自我介紹、表明身分，並邀請長者分享習慣，能降低陌生感、表達尊重。",
+          "next": "end"
+        },
+        {
+          "id": "B",
+          "text": "奶奶放心，我什麼都會，全部交給我就好！",
+          "rating": "poor",
+          "scores": {
+            "knowledge": 0,
+            "higher_order": 0,
+            "sel": 0
+          },
+          "emotion": "defensive",
+          "trust": -10,
+          "reply": "全部交給你？我自己的事我還會做啦。",
+          "feedback": "過度承諾會讓長者覺得被當成無能力的人，也不誠實。說明自己的角色與學習狀態反而更能建立信任。",
+          "next": "end"
+        },
+        {
+          "id": "C",
+          "text": "（不回應，直接開始量血壓）",
+          "rating": "poor",
+          "scores": {
+            "knowledge": 0,
+            "higher_order": 0,
+            "sel": 0
+          },
+          "emotion": "hurt",
+          "trust": -15,
+          "reply": "……連個招呼都不打喔。",
+          "feedback": "未經自我介紹與說明就開始照護，忽略了知情同意與尊重。任何照護前都應先打招呼、說明目的並取得同意。",
+          "next": "end"
+        }
+      ]
+    }
+  },
+  "sel_reflection": "面對陌生長者時，我最可能感到什麼情緒？為什麼？",
+  "wellbeing_task": "寫下自己希望成為怎樣的照護者。",
+  "ai_reflection": {
+    "case_prompt": "第一次與林奶奶見面，她懷疑你「這麼年輕，會不會照顧人」。你會如何建立第一印象與信任？",
+    "focus_keywords": [
+      "自我介紹",
+      "尊重",
+      "傾聽",
+      "緊張",
+      "習慣",
+      "同意"
+    ],
+    "coach_hints": [
+      "想一想：奶奶這句話背後，可能有哪些擔心？",
+      "除了說明自己是誰，你如何讓奶奶覺得她仍然是自己生活的主人？",
+      "你的緊張會如何影響你的語氣與動作？"
+    ]
+  },
+  "rubric": {
+    "knowledge": "能說出高齡照護目標、實習生職責界線與基本安全步驟",
+    "higher_order": "能說明為何以人為中心的照護優於只追求效率",
+    "sel": "能覺察並命名自己的情緒，並以尊重的方式自我介紹",
+    "ai_reflection": "反思中能引用奶奶的話作為情緒線索，並提出替代說法",
+    "engagement": "完成SEL反思與「我希望成為的照護者」書寫"
+  },
+  "pass": {},
+  "safety_notes": [
+    "藥物調整、醫療判斷均非照護實習生職責，應回報醫護人員。"
+  ]
+}

@@ -1,0 +1,335 @@
+{
+  "title": "照護實習生：林奶奶的16週",
+  "version": "0.1.0",
+  "disclaimer": "本遊戲人物與事件均為教學用虛構案例。照護與緊急處置內容僅供教學模擬，實際操作應依機構標準作業流程、醫囑及授課教師指導；遇緊急狀況請撥打119。",
+  "characters": {
+    "lin": {
+      "name": "林奶奶",
+      "role": "78歲獨居長者，高血壓、退化性關節炎",
+      "color": "#c98b6b"
+    },
+    "supervisor": {
+      "name": "AI督導",
+      "role": "虛擬臨床督導",
+      "color": "#4aa3df"
+    },
+    "daughter": {
+      "name": "女兒",
+      "role": "林奶奶的女兒，每週探望",
+      "color": "#8e7cc3"
+    },
+    "carer": {
+      "name": "王姐",
+      "role": "資深居家照顧服務員",
+      "color": "#6aa84f"
+    },
+    "player": {
+      "name": "你（照護實習生）",
+      "role": "居家照護實習生",
+      "color": "#f1c232"
+    },
+    "narrator": {
+      "name": "旁白",
+      "role": "情境說明",
+      "color": "#999999"
+    }
+  },
+  "emotions": {
+    "calm": {
+      "label": "平靜",
+      "color": "#9fc5e8",
+      "valence": 0
+    },
+    "curious": {
+      "label": "好奇",
+      "color": "#a4c2f4",
+      "valence": 1
+    },
+    "worried": {
+      "label": "擔心",
+      "color": "#f9cb9c",
+      "valence": -1
+    },
+    "anxious": {
+      "label": "焦慮",
+      "color": "#f6b26b",
+      "valence": -2
+    },
+    "sad": {
+      "label": "失落",
+      "color": "#a2a9b4",
+      "valence": -2
+    },
+    "lonely": {
+      "label": "孤單",
+      "color": "#b4a7d6",
+      "valence": -2
+    },
+    "embarrassed": {
+      "label": "難為情",
+      "color": "#ea9999",
+      "valence": -1
+    },
+    "defensive": {
+      "label": "防衛",
+      "color": "#e06666",
+      "valence": -2
+    },
+    "hurt": {
+      "label": "受傷／不被尊重",
+      "color": "#cc4125",
+      "valence": -3
+    },
+    "pain": {
+      "label": "疼痛不適",
+      "color": "#e69138",
+      "valence": -2
+    },
+    "frightened": {
+      "label": "驚嚇害怕",
+      "color": "#d5a6bd",
+      "valence": -3
+    },
+    "relieved": {
+      "label": "安心",
+      "color": "#b6d7a8",
+      "valence": 1
+    },
+    "hopeful": {
+      "label": "有希望",
+      "color": "#93c47d",
+      "valence": 2
+    },
+    "happy": {
+      "label": "開心",
+      "color": "#ffd966",
+      "valence": 2
+    },
+    "grateful": {
+      "label": "感謝",
+      "color": "#76a5af",
+      "valence": 2
+    },
+    "proud": {
+      "label": "有成就感",
+      "color": "#6fa8dc",
+      "valence": 2
+    }
+  },
+  "bloom_levels": {
+    "L1": "記憶 Remember",
+    "L2": "理解 Understand",
+    "L3": "應用 Apply",
+    "L4": "分析 Analyze",
+    "L5": "評鑑 Evaluate",
+    "L6": "創造 Create"
+  },
+  "sel_competencies": {
+    "SA": "自我覺察",
+    "SM": "自我管理",
+    "SO": "社會覺察",
+    "RS": "人際關係技巧",
+    "RD": "負責任的決策"
+  },
+  "option_ratings": {
+    "best": "最佳：兼顧安全、專業與情緒／尊嚴",
+    "ok": "可接受：方向正確但不完整",
+    "poor": "待加強：忽略情緒、自主或專業重點",
+    "unsafe": "不安全：可能造成傷害或延誤，需重新選擇"
+  },
+  "score_weights": {
+    "knowledge": {
+      "label": "高齡照護專業知識",
+      "weight": 30,
+      "desc": "照護知識、問題辨識、操作與安全判斷"
+    },
+    "higher_order": {
+      "label": "高層次思考能力",
+      "weight": 20,
+      "desc": "分析、評鑑、創造及決策理由"
+    },
+    "sel": {
+      "label": "SEL社會情緒能力",
+      "weight": 25,
+      "desc": "情緒覺察、同理、溝通及負責任決策"
+    },
+    "ai_reflection": {
+      "label": "AI反思與修正",
+      "weight": 15,
+      "desc": "證據說明、比較替代方案及修正品質"
+    },
+    "engagement": {
+      "label": "學習參與及成長反思",
+      "weight": 10,
+      "desc": "任務完成、個人反思與學習投入"
+    }
+  },
+  "rubric_levels": {
+    "3": "優：完整、正確，且能說明理由並兼顧長者情緒與尊嚴",
+    "2": "可：大致正確，但理由或情緒面向不夠完整",
+    "1": "待加強：只處理部分問題，或忽略安全／自主",
+    "0": "未完成或出現不安全判斷"
+  },
+  "default_pass": {
+    "min_total": 70,
+    "min_knowledge": 60,
+    "min_sel": 60,
+    "max_unsafe_uncorrected": 0,
+    "require_reflection_stages": 5,
+    "require_sel_reflection": true,
+    "require_wellbeing_task": true
+  },
+  "reflection_stages": [
+    {
+      "stage": 1,
+      "name": "初始決策",
+      "question": "你會採取什麼照護行動？為什麼？",
+      "trains": "應用、決策"
+    },
+    {
+      "stage": 2,
+      "name": "證據檢查",
+      "question": "你根據哪些症狀、照護知識或情緒線索做判斷？",
+      "trains": "分析、臨床推理"
+    },
+    {
+      "stage": 3,
+      "name": "比較方案",
+      "question": "還有哪些方法？哪一種最能兼顧安全與尊嚴？",
+      "trains": "評鑑、同理心"
+    },
+    {
+      "stage": 4,
+      "name": "準則回饋",
+      "question": "你的方案如何符合安全、溝通、SEL與長者自主性？",
+      "trains": "批判思考、SEL"
+    },
+    {
+      "stage": 5,
+      "name": "修正反思",
+      "question": "經過回饋後，你會如何調整？這次學習帶給你什麼感受？",
+      "trains": "創造、自我覺察、幸福感"
+    }
+  ],
+  "reflection_keywords": {
+    "evidence": [
+      "因為",
+      "觀察",
+      "發現",
+      "線索",
+      "表情",
+      "說",
+      "數值",
+      "症狀",
+      "根據",
+      "依據"
+    ],
+    "alternatives": [
+      "也可以",
+      "或者",
+      "另一",
+      "比較",
+      "選項",
+      "方案",
+      "相較",
+      "如果"
+    ],
+    "safety": [
+      "安全",
+      "跌倒",
+      "風險",
+      "通報",
+      "119",
+      "評估",
+      "確認",
+      "流程",
+      "記錄"
+    ],
+    "dignity": [
+      "尊重",
+      "尊嚴",
+      "自主",
+      "意願",
+      "隱私",
+      "選擇",
+      "自己"
+    ],
+    "emotion": [
+      "情緒",
+      "感受",
+      "擔心",
+      "害怕",
+      "孤單",
+      "難過",
+      "緊張",
+      "同理",
+      "安心"
+    ],
+    "revision": [
+      "調整",
+      "修正",
+      "改成",
+      "下次",
+      "改善",
+      "補充",
+      "學到"
+    ],
+    "wellbeing": [
+      "成就",
+      "開心",
+      "意義",
+      "信心",
+      "收穫",
+      "感動",
+      "期待",
+      "滿足"
+    ]
+  },
+  "behavior_codes": {
+    "ET": {
+      "description": "辨識照護相關情境",
+      "behavior": "Exploring tasks 探索任務",
+      "game_events": "intro_view 閱讀本週情境；node_view 閱讀每個決策節點；knowledge_open／knowledge_tab 的「長者人物」（含在場景中點選長者）"
+    },
+    "RM": {
+      "description": "反思個人價值與照護規範",
+      "behavior": "Reading material 閱讀資料",
+      "game_events": "knowledge_open／knowledge_tab 開啟照護知識站的專業知識、教學影片或本週規範；video_play／video_open 播放或開啟教學影片；sel_reflection_submit；ai_reflection_submit 第1–4階段；wellbeing_submit"
+    },
+    "AT": {
+      "description": "接受照護角色或倫理兩難任務",
+      "behavior": "Assigning tasks 分派任務",
+      "game_events": "task_accept 按下「開始情境」接受實習生角色與本週兩難任務"
+    },
+    "SI": {
+      "description": "表達同理或理解他人觀點",
+      "behavior": "Starting interaction 開始互動",
+      "game_events": "choice：對話回應／情緒覺察節點第一次即選最佳選項"
+    },
+    "FC": {
+      "description": "選擇合乎倫理與專業的行動",
+      "behavior": "Finding the correct procedures 找到正確程序",
+      "game_events": "choice：專業知識／臨床判斷／方案設計節點第一次即選最佳選項"
+    },
+    "FW": {
+      "description": "探索偏誤或不當的照護選項",
+      "behavior": "Finding the wrong procedures 找到錯誤程序",
+      "game_events": "choice：選擇可接受（不完整）、待加強或不安全選項"
+    },
+    "CP": {
+      "description": "以同理與批判思考執行正確照護",
+      "behavior": "Correct procedures 正確程序",
+      "game_events": "choice：不安全選項後重選並選對；ai_reflection_submit 第5階段（修正後決策）"
+    },
+    "WP": {
+      "description": "辨認錯誤（如未通報、未評估危急徵象、未維護安全）",
+      "behavior": "Wrong procedures 辨認錯誤",
+      "game_events": "feedback_ack：閱讀待加強或不安全選項的督導回饋後按「繼續／重新選擇」"
+    },
+    "CT": {
+      "description": "以照護推理完成任務",
+      "behavior": "Completing tasks 完成任務",
+      "game_events": "level_complete 完成本週並取得結果"
+    }
+  }
+}

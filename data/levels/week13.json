@@ -1,0 +1,263 @@
+{
+  "id": "W13",
+  "week": 13,
+  "title": "身體活動與功能維持",
+  "unit": "身體活動與功能維持",
+  "bloom": [
+    "L3",
+    "L4",
+    "L5"
+  ],
+  "sel": [
+    "RS",
+    "SO"
+  ],
+  "scene": "living_room",
+  "characters": [
+    "lin",
+    "supervisor"
+  ],
+  "intro": "上次在浴室差點滑倒後，林奶奶就不太敢起身，整天坐著。",
+  "objectives": [
+    "評估活動能力與跌倒風險",
+    "選擇合適的移位與活動支持方式",
+    "辨別鼓勵與強迫的差異",
+    "設定可達成的漸進目標"
+  ],
+  "start": "n1",
+  "nodes": {
+    "n1": {
+      "type": "dialogue",
+      "speaker": "lin",
+      "emotion": "frightened",
+      "bloom": "L3",
+      "sel": "SO",
+      "text": "我怕再跌倒，還是坐著比較安全。",
+      "options": [
+        {
+          "id": "A",
+          "text": "我知道您會害怕，上次真的嚇到了。我們先確認安全，再依您的能力慢慢練習，好嗎？",
+          "rating": "best",
+          "scores": {
+            "knowledge": 1,
+            "higher_order": 1,
+            "sel": 2
+          },
+          "emotion": "hopeful",
+          "trust": 10,
+          "reply": "如果有人陪著，我比較有信心。",
+          "feedback": "承認害怕的合理性，再提供安全與漸進的承諾。",
+          "next": "n2"
+        },
+        {
+          "id": "B",
+          "text": "一直坐著肌肉會退化，更容易跌倒，您一定要起來走。",
+          "rating": "ok",
+          "scores": {
+            "knowledge": 1,
+            "higher_order": 1,
+            "sel": 0
+          },
+          "emotion": "anxious",
+          "trust": -5,
+          "feedback": "內容正確（久坐會增加跌倒風險），但以壓力代替支持，會加深恐懼。",
+          "next": "n2"
+        },
+        {
+          "id": "C",
+          "text": "好，那您就坐著吧，比較安全。",
+          "rating": "poor",
+          "scores": {
+            "knowledge": 0,
+            "higher_order": 0,
+            "sel": 1
+          },
+          "emotion": "calm",
+          "trust": 0,
+          "feedback": "順從恐懼會導致「怕跌倒 → 不動 → 肌力下降 → 更易跌倒」的惡性循環。",
+          "next": "n2"
+        }
+      ]
+    },
+    "n2": {
+      "type": "knowledge",
+      "speaker": "supervisor",
+      "emotion": "calm",
+      "bloom": "L4",
+      "sel": "RD",
+      "text": "練習前，你要先評估什麼？",
+      "options": [
+        {
+          "id": "A",
+          "text": "今天精神與疼痛狀況、血壓與是否頭暈、坐站能力、鞋子是否合腳防滑、周圍環境是否淨空，以及有無可用的助行器。",
+          "rating": "best",
+          "scores": {
+            "knowledge": 2,
+            "higher_order": 2,
+            "sel": 0
+          },
+          "feedback": "完整的活動前評估，涵蓋身體、輔具與環境。",
+          "next": "n3"
+        },
+        {
+          "id": "B",
+          "text": "直接開始，邊做邊看。",
+          "rating": "poor",
+          "scores": {
+            "knowledge": 0,
+            "higher_order": 0,
+            "sel": 0
+          },
+          "feedback": "未評估就活動，可能忽略姿勢性低血壓、疼痛或環境障礙。",
+          "next": "n3"
+        },
+        {
+          "id": "C",
+          "text": "只要確認她願意就好。",
+          "rating": "ok",
+          "scores": {
+            "knowledge": 0,
+            "higher_order": 0,
+            "sel": 1
+          },
+          "feedback": "意願重要，但安全評估同樣不可少。",
+          "next": "n3"
+        }
+      ]
+    },
+    "n3": {
+      "type": "judgment",
+      "speaker": "supervisor",
+      "emotion": "calm",
+      "bloom": "L3",
+      "sel": "RD",
+      "text": "協助奶奶從椅子站起來，哪一種方式最恰當？",
+      "options": [
+        {
+          "id": "A",
+          "text": "請她先坐到椅子前緣、雙腳往後收、身體前傾，雙手撐扶手站起；你站在她較弱的一側，扶住腰部或使用移位腰帶；站穩後停留片刻確認不頭暈再走。",
+          "rating": "best",
+          "scores": {
+            "knowledge": 2,
+            "higher_order": 1,
+            "sel": 1
+          },
+          "emotion": "proud",
+          "trust": 10,
+          "reply": "（站起來了）……我站起來了！",
+          "feedback": "正確的坐到站技巧，讓長者自己出力，你在弱側保護並預防姿勢性低血壓。",
+          "next": "n4"
+        },
+        {
+          "id": "B",
+          "text": "從前面拉她的雙手把她拉起來。",
+          "rating": "unsafe",
+          "retry": true,
+          "scores": {
+            "knowledge": 0,
+            "higher_order": 0,
+            "sel": 0
+          },
+          "feedback": "拉手臂可能造成肩關節受傷，且長者無法自己出力、重心不穩。請重新選擇。"
+        },
+        {
+          "id": "C",
+          "text": "從腋下把她整個抱起來。",
+          "rating": "poor",
+          "scores": {
+            "knowledge": 0,
+            "higher_order": 0,
+            "sel": 0
+          },
+          "feedback": "腋下抱起會造成長者肩部受傷，也可能傷害照護者的腰。",
+          "next": "n4"
+        }
+      ]
+    },
+    "n4": {
+      "type": "plan",
+      "speaker": "lin",
+      "emotion": "proud",
+      "bloom": "L5",
+      "sel": "RS",
+      "text": "今天走到門口就好了吧？",
+      "options": [
+        {
+          "id": "A",
+          "text": "好，今天的目標就是走到門口，您做到了就很棒！下次我們再看看要不要多走幾步，由您決定。",
+          "rating": "best",
+          "scores": {
+            "knowledge": 1,
+            "higher_order": 2,
+            "sel": 2
+          },
+          "emotion": "happy",
+          "trust": 15,
+          "reply": "（走到門口，笑了）我還以為我不行了。",
+          "feedback": "可達成的小目標、由長者決定進度、具體肯定，這就是「鼓勵」而不是「強迫」。",
+          "next": "end"
+        },
+        {
+          "id": "B",
+          "text": "門口太近了，至少要走到巷口。",
+          "rating": "poor",
+          "scores": {
+            "knowledge": 0,
+            "higher_order": 0,
+            "sel": 0
+          },
+          "emotion": "anxious",
+          "trust": -10,
+          "feedback": "目標超過長者準備程度，會讓她再次失去信心。",
+          "next": "end"
+        },
+        {
+          "id": "C",
+          "text": "隨便您，走不走都可以。",
+          "rating": "ok",
+          "scores": {
+            "knowledge": 0,
+            "higher_order": 0,
+            "sel": 0
+          },
+          "emotion": "calm",
+          "trust": 0,
+          "feedback": "缺少目標與支持，長者容易失去動力。",
+          "next": "end"
+        }
+      ]
+    }
+  },
+  "sel_reflection": "鼓勵長者與強迫長者有什麼不同？",
+  "wellbeing_task": "記錄長者完成一項可達成活動目標後的成就感。",
+  "ai_reflection": {
+    "case_prompt": "林奶奶因害怕跌倒而不敢起身活動。你會如何協助她？",
+    "focus_keywords": [
+      "害怕",
+      "評估",
+      "鞋子",
+      "助行器",
+      "弱側",
+      "前傾",
+      "頭暈",
+      "小目標",
+      "鼓勵"
+    ],
+    "coach_hints": [
+      "活動前你評估了哪些項目？",
+      "你如何協助她站起來？站在哪一側？為什麼？",
+      "你說的話是鼓勵還是施壓？怎麼分辨？"
+    ]
+  },
+  "rubric": {
+    "knowledge": "能評估跌倒風險並使用正確移位技巧",
+    "higher_order": "能設定漸進且可達成的目標",
+    "sel": "能以鼓勵取代強迫，回應害怕跌倒的情緒",
+    "ai_reflection": "能說明評估證據並修正支持方式",
+    "engagement": "完成成就感紀錄"
+  },
+  "pass": {},
+  "safety_notes": [
+    "移位技巧應經實際操作課程演練；長者頭暈或不適應立即停止並坐下。"
+  ]
+}

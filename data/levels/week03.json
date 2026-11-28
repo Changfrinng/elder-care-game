@@ -1,0 +1,272 @@
+{
+  "id": "W03",
+  "week": 3,
+  "title": "人體基本需求",
+  "unit": "人體基本需求",
+  "bloom": [
+    "L1",
+    "L2",
+    "L3"
+  ],
+  "sel": [
+    "SO",
+    "RS"
+  ],
+  "scene": "living_room",
+  "characters": [
+    "lin",
+    "supervisor"
+  ],
+  "intro": "你注意到桌上的午餐幾乎沒動。林奶奶說她最近吃不下、睡不好，也不太想跟人說話。",
+  "objectives": [
+    "辨識營養、水分、睡眠、活動與心理社會需求",
+    "分析各項需求之間的相互影響",
+    "以開放式問句探索長者的感受",
+    "提出同時改善身體與心理需求的行動"
+  ],
+  "start": "n1",
+  "nodes": {
+    "n1": {
+      "type": "dialogue",
+      "speaker": "lin",
+      "emotion": "lonely",
+      "bloom": "L2",
+      "sel": "SO",
+      "text": "一個人吃飯沒意思，我也不太餓。",
+      "options": [
+        {
+          "id": "A",
+          "text": "不吃飯身體會壞掉，您一定要吃完。",
+          "rating": "poor",
+          "scores": {
+            "knowledge": 1,
+            "higher_order": 0,
+            "sel": 0
+          },
+          "emotion": "defensive",
+          "trust": -10,
+          "reply": "吃不下就是吃不下嘛。",
+          "feedback": "你注意到營養問題，但命令式的語氣忽略了「一個人吃飯沒意思」這個孤獨線索。",
+          "next": "n2"
+        },
+        {
+          "id": "B",
+          "text": "一個人吃飯確實比較冷清。您是不是最近比較孤單？我們可以一起想想怎麼讓用餐更舒服。",
+          "rating": "best",
+          "scores": {
+            "knowledge": 1,
+            "higher_order": 1,
+            "sel": 2
+          },
+          "emotion": "relieved",
+          "trust": 15,
+          "reply": "有人願意聽我說話，我就很開心。",
+          "feedback": "你同時聽見了食慾與孤獨兩個需求，並邀請奶奶一起找方法。",
+          "next": "n2"
+        },
+        {
+          "id": "C",
+          "text": "那我幫您收起來，晚點餓了再吃。",
+          "rating": "ok",
+          "scores": {
+            "knowledge": 0,
+            "higher_order": 0,
+            "sel": 1
+          },
+          "emotion": "lonely",
+          "trust": 0,
+          "reply": "嗯……",
+          "feedback": "尊重了她當下的意願，但錯過了探索食慾下降原因的機會。",
+          "next": "n2"
+        }
+      ]
+    },
+    "n2": {
+      "type": "judgment",
+      "speaker": "supervisor",
+      "emotion": "calm",
+      "bloom": "L2",
+      "sel": "RD",
+      "text": "奶奶食慾下降、睡眠差、不想說話。下列哪一項觀察最需要優先蒐集？",
+      "options": [
+        {
+          "id": "A",
+          "text": "近期進食與喝水量、體重變化、睡眠情形、情緒與活動量，以及是否有疼痛或其他不適。",
+          "rating": "best",
+          "scores": {
+            "knowledge": 2,
+            "higher_order": 2,
+            "sel": 0
+          },
+          "feedback": "完整。這些需求互相影響，例如疼痛影響睡眠、孤獨影響食慾、活動少又影響睡眠與食慾。",
+          "next": "n3"
+        },
+        {
+          "id": "B",
+          "text": "只要記錄她今天吃了多少就好。",
+          "rating": "ok",
+          "scores": {
+            "knowledge": 1,
+            "higher_order": 0,
+            "sel": 0
+          },
+          "feedback": "進食量很重要，但單一指標無法看出原因。也要觀察水分、睡眠、情緒與活動。",
+          "next": "n3"
+        },
+        {
+          "id": "C",
+          "text": "老人家本來就吃得少、睡得少，不需要特別記錄。",
+          "rating": "poor",
+          "scores": {
+            "knowledge": 0,
+            "higher_order": 0,
+            "sel": 0
+          },
+          "feedback": "持續的食慾下降與情緒低落，可能與營養不良、憂鬱或疾病有關，應記錄並回報。",
+          "next": "n3"
+        }
+      ]
+    },
+    "n3": {
+      "type": "emotion",
+      "speaker": "lin",
+      "emotion": "lonely",
+      "bloom": "L4",
+      "sel": "SO",
+      "text": "晚上常常醒來，躺著就想東想西……女兒也忙，一個禮拜才來一次。",
+      "options": [
+        {
+          "id": "A",
+          "text": "奶奶的睡眠問題可能和孤單、思念家人有關。我想多了解她晚上都在想什麼。",
+          "rating": "best",
+          "scores": {
+            "knowledge": 1,
+            "higher_order": 2,
+            "sel": 2
+          },
+          "emotion": "relieved",
+          "trust": 10,
+          "reply": "想我先生，也想以前大家一起吃飯的時候。",
+          "feedback": "你分析了心理社會需求與睡眠之間的關係，並用好奇代替評斷。",
+          "next": "n4"
+        },
+        {
+          "id": "B",
+          "text": "奶奶失眠，建議她請醫師開安眠藥。",
+          "rating": "poor",
+          "scores": {
+            "knowledge": 0,
+            "higher_order": 0,
+            "sel": 0
+          },
+          "emotion": "sad",
+          "trust": -5,
+          "reply": "吃藥喔……我已經吃很多藥了。",
+          "feedback": "直接建議藥物超出你的角色，也跳過了了解原因。睡眠問題可以回報，由醫護評估。",
+          "next": "n4"
+        },
+        {
+          "id": "C",
+          "text": "女兒很忙，奶奶應該體諒。",
+          "rating": "poor",
+          "scores": {
+            "knowledge": 0,
+            "higher_order": 0,
+            "sel": 0
+          },
+          "emotion": "hurt",
+          "trust": -10,
+          "reply": "我知道啦，我又沒怪她。",
+          "feedback": "這讓奶奶覺得自己的孤單不被接納。先承接感受，比評論家人更重要。",
+          "next": "n4"
+        }
+      ]
+    },
+    "n4": {
+      "type": "plan",
+      "speaker": "supervisor",
+      "emotion": "calm",
+      "bloom": "L3",
+      "sel": "RD",
+      "text": "請選擇一項最能同時改善奶奶身體舒適與心理感受的行動。",
+      "options": [
+        {
+          "id": "A",
+          "text": "和奶奶討論她喜歡的菜色，安排服務時段一起準備或陪伴用餐，並鼓勵白天到社區據點參加活動；同時記錄並回報食慾與睡眠變化。",
+          "rating": "best",
+          "scores": {
+            "knowledge": 2,
+            "higher_order": 2,
+            "sel": 2
+          },
+          "emotion": "hopeful",
+          "trust": 10,
+          "reply": "社區那邊……以前隔壁的阿秀也有去，好像可以去看看。",
+          "feedback": "這個方案同時處理營養、活動、社會連結與睡眠，也讓奶奶參與決定。",
+          "next": "end"
+        },
+        {
+          "id": "B",
+          "text": "準備營養補充品，請奶奶每天喝兩罐。",
+          "rating": "ok",
+          "scores": {
+            "knowledge": 1,
+            "higher_order": 0,
+            "sel": 0
+          },
+          "emotion": "calm",
+          "trust": 0,
+          "reply": "喔……好吧。",
+          "feedback": "補充品可能有幫助，但應由營養師或醫護評估；而且這個方案沒有處理孤獨感。",
+          "next": "end"
+        },
+        {
+          "id": "C",
+          "text": "請女兒每天打電話督促奶奶吃飯。",
+          "rating": "ok",
+          "scores": {
+            "knowledge": 0,
+            "higher_order": 1,
+            "sel": 1
+          },
+          "emotion": "worried",
+          "trust": 0,
+          "reply": "她那麼忙，不要麻煩她啦。",
+          "feedback": "家人參與很好，但「督促」可能變成壓力。可以把重點放在聯繫情感，而不是監督。",
+          "next": "end"
+        }
+      ]
+    }
+  },
+  "sel_reflection": "我是否只注意到吃飯問題，而忽略了孤獨感？",
+  "wellbeing_task": "找出一項能同時改善長者舒適感及心理感受的行動。",
+  "ai_reflection": {
+    "case_prompt": "林奶奶食慾下降、睡不好、不想說話。你會如何處理？",
+    "focus_keywords": [
+      "孤單",
+      "營養",
+      "水分",
+      "睡眠",
+      "活動",
+      "社會連結",
+      "記錄",
+      "回報"
+    ],
+    "coach_hints": [
+      "你注意到哪些需求？它們之間如何互相影響？",
+      "奶奶說的哪一句話，是心理社會需求的線索？",
+      "如果情緒低落持續兩週以上，你會怎麼回報？"
+    ]
+  },
+  "rubric": {
+    "knowledge": "能辨識營養、水分、睡眠、活動與心理社會需求",
+    "higher_order": "能分析孤獨、睡眠、活動與食慾間的相互影響",
+    "sel": "能聽出孤獨線索並以開放式問句回應",
+    "ai_reflection": "能提出同時兼顧身心需求的方案並修正",
+    "engagement": "完成反思與行動設計"
+  },
+  "pass": {},
+  "safety_notes": [
+    "持續食慾下降、體重減輕或情緒低落，應回報醫護人員評估，必要時轉介。"
+  ]
+}

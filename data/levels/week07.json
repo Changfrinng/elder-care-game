@@ -1,0 +1,262 @@
+{
+  "id": "W07",
+  "week": 7,
+  "title": "高齡者居家環境與安全",
+  "unit": "高齡者居家環境與安全",
+  "bloom": [
+    "L4",
+    "L5",
+    "L6"
+  ],
+  "sel": [
+    "SO",
+    "RD"
+  ],
+  "scene": "living_room",
+  "characters": [
+    "lin",
+    "supervisor"
+  ],
+  "intro": "林奶奶出院返家休養一段時間後恢復良好。你進行居家安全檢查，發現客廳地毯邊緣翹起、走道燈光昏暗、浴室地面濕滑。",
+  "objectives": [
+    "辨識居家跌倒危險因子",
+    "依可能性與嚴重度排序風險",
+    "理解長者對物品的情感與生活習慣",
+    "設計兼顧安全、尊嚴與偏好的改善方案"
+  ],
+  "start": "n1",
+  "nodes": {
+    "n1": {
+      "type": "knowledge",
+      "speaker": "supervisor",
+      "emotion": "calm",
+      "bloom": "L4",
+      "sel": "RD",
+      "text": "請選出最完整的居家跌倒危險因子清單。",
+      "options": [
+        {
+          "id": "A",
+          "text": "鬆動或翹起的地毯、昏暗走道、浴室濕滑無扶手、地上電線雜物、夜間沒有小夜燈、常用物品放太高。",
+          "rating": "best",
+          "scores": {
+            "knowledge": 2,
+            "higher_order": 1,
+            "sel": 0
+          },
+          "feedback": "完整。照明、地面、扶手、動線與物品擺放，都是居家跌倒的常見環境因子。",
+          "next": "n2"
+        },
+        {
+          "id": "B",
+          "text": "只有浴室比較危險。",
+          "rating": "ok",
+          "scores": {
+            "knowledge": 1,
+            "higher_order": 0,
+            "sel": 0
+          },
+          "feedback": "浴室是高風險處，但客廳地毯與走道照明同樣重要。",
+          "next": "n2"
+        },
+        {
+          "id": "C",
+          "text": "環境沒有問題，跌倒都是因為老人自己不小心。",
+          "rating": "poor",
+          "scores": {
+            "knowledge": 0,
+            "higher_order": 0,
+            "sel": 0
+          },
+          "feedback": "跌倒是個人與環境多重因素造成的，環境改善是最可行的預防策略之一。",
+          "next": "n2"
+        }
+      ]
+    },
+    "n2": {
+      "type": "judgment",
+      "speaker": "supervisor",
+      "emotion": "calm",
+      "bloom": "L5",
+      "sel": "RD",
+      "text": "考量奶奶有關節退化、夜間會起來上廁所，你會如何排序改善優先順序？",
+      "options": [
+        {
+          "id": "A",
+          "text": "1. 浴室防滑與扶手；2. 床到廁所的夜間照明；3. 地毯固定或處理翹邊。理由：夜間如廁路徑與浴室是最常使用、跌倒後果最嚴重的地方。",
+          "rating": "best",
+          "scores": {
+            "knowledge": 1,
+            "higher_order": 2,
+            "sel": 0
+          },
+          "feedback": "你依據使用頻率、發生可能性與嚴重度排序，並說明理由，這就是風險評鑑。",
+          "next": "n3"
+        },
+        {
+          "id": "B",
+          "text": "先處理地毯，因為最容易看到。",
+          "rating": "ok",
+          "scores": {
+            "knowledge": 1,
+            "higher_order": 0,
+            "sel": 0
+          },
+          "feedback": "地毯確實是風險，但排序應依據風險程度與長者生活習慣，而不只是是否明顯。",
+          "next": "n3"
+        },
+        {
+          "id": "C",
+          "text": "全部都一樣重要，一次全部改。",
+          "rating": "poor",
+          "scores": {
+            "knowledge": 0,
+            "higher_order": 0,
+            "sel": 0
+          },
+          "feedback": "一次大改可能讓長者難以適應，也可能因成本被拒絕。排序能讓改善更可行。",
+          "next": "n3"
+        }
+      ]
+    },
+    "n3": {
+      "type": "dialogue",
+      "speaker": "lin",
+      "emotion": "sad",
+      "bloom": "L4",
+      "sel": "SO",
+      "text": "這塊地毯不能丟，這是我先生留下來的，我捨不得。",
+      "options": [
+        {
+          "id": "A",
+          "text": "這塊地毯對您很有意義。我們能不能保留它，同時想辦法讓它更安全？例如加防滑墊、把翹起的邊固定好，或移到不常走動的位置。",
+          "rating": "best",
+          "scores": {
+            "knowledge": 1,
+            "higher_order": 2,
+            "sel": 2
+          },
+          "emotion": "grateful",
+          "trust": 15,
+          "reply": "可以留著就好。放沙發前面，我坐著的時候看得到。",
+          "feedback": "你理解了物品的情感意義，並把「丟掉」轉換成「如何安全保留」。",
+          "next": "n4"
+        },
+        {
+          "id": "B",
+          "text": "安全比較重要，還是丟掉吧。",
+          "rating": "poor",
+          "scores": {
+            "knowledge": 1,
+            "higher_order": 0,
+            "sel": 0
+          },
+          "emotion": "hurt",
+          "trust": -15,
+          "reply": "你們年輕人都不懂……",
+          "feedback": "只考慮安全而忽略情感，會讓長者覺得被否定，也可能拒絕其他改善建議。",
+          "next": "n4"
+        },
+        {
+          "id": "C",
+          "text": "好，那就不動它了。",
+          "rating": "ok",
+          "scores": {
+            "knowledge": 0,
+            "higher_order": 0,
+            "sel": 1
+          },
+          "emotion": "calm",
+          "trust": 0,
+          "feedback": "尊重了意願，但跌倒風險依然存在。可以尋找兩全的方式。",
+          "next": "n4"
+        }
+      ]
+    },
+    "n4": {
+      "type": "plan",
+      "speaker": "supervisor",
+      "emotion": "calm",
+      "bloom": "L6",
+      "sel": "RD",
+      "text": "請選擇最完整的居家改善提案。",
+      "options": [
+        {
+          "id": "A",
+          "text": "浴室加防滑墊與扶手、走道加感應小夜燈、地毯加防滑底並移到沙發前；與奶奶及女兒討論費用與施工時間，並可諮詢地方政府的居家無障礙環境改善補助。兩週後追蹤奶奶使用情形。",
+          "rating": "best",
+          "scores": {
+            "knowledge": 2,
+            "higher_order": 2,
+            "sel": 2
+          },
+          "emotion": "hopeful",
+          "trust": 10,
+          "reply": "這樣我晚上起來也比較不怕了。",
+          "feedback": "提案兼顧安全、偏好、家屬合作、資源連結與追蹤評值。",
+          "next": "end"
+        },
+        {
+          "id": "B",
+          "text": "列一張清單交給女兒處理。",
+          "rating": "ok",
+          "scores": {
+            "knowledge": 1,
+            "higher_order": 0,
+            "sel": 0
+          },
+          "emotion": "calm",
+          "trust": 0,
+          "feedback": "與家屬合作是對的，但奶奶本人也應參與，且需要追蹤是否落實。",
+          "next": "end"
+        },
+        {
+          "id": "C",
+          "text": "建議奶奶搬去機構比較安全。",
+          "rating": "poor",
+          "scores": {
+            "knowledge": 0,
+            "higher_order": 0,
+            "sel": 0
+          },
+          "emotion": "hurt",
+          "trust": -15,
+          "reply": "我不要離開我家！",
+          "feedback": "環境風險多半可透過改善降低，「在地老化」是多數長者的期望。",
+          "next": "end"
+        }
+      ]
+    }
+  },
+  "sel_reflection": "如何理解長者對物品的情感，而不是直接要求改變？",
+  "wellbeing_task": "完成兼顧安全、尊嚴與個人偏好的居家改善提案。",
+  "ai_reflection": {
+    "case_prompt": "林奶奶家中有鬆動地毯、昏暗走道及浴室濕滑，但她不願丟掉先生留下的地毯。你會如何提出改善方案？",
+    "focus_keywords": [
+      "防滑",
+      "扶手",
+      "照明",
+      "夜燈",
+      "排序",
+      "保留",
+      "情感",
+      "補助",
+      "追蹤"
+    ],
+    "coach_hints": [
+      "你如何決定先改哪一個地方？",
+      "地毯對奶奶的意義是什麼？保留與安全可以同時做到嗎？",
+      "誰應該參與這個決定？"
+    ]
+  },
+  "rubric": {
+    "knowledge": "能辨識居家危險因子",
+    "higher_order": "能依風險排序並設計改善方案",
+    "sel": "能理解並尊重長者對物品的情感",
+    "ai_reflection": "能比較不同方案並修正",
+    "engagement": "完成居家改善提案"
+  },
+  "pass": {},
+  "safety_notes": [
+    "扶手等設施安裝應由專業人員施作。"
+  ]
+}

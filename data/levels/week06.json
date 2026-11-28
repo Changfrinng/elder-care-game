@@ -1,0 +1,265 @@
+{
+  "id": "W06",
+  "week": 6,
+  "title": "疾病徵兆之觀察與處置",
+  "unit": "疾病徵兆之觀察與處置",
+  "bloom": [
+    "L3",
+    "L4",
+    "L5"
+  ],
+  "sel": [
+    "SA",
+    "SM",
+    "RD"
+  ],
+  "scene": "living_room",
+  "characters": [
+    "lin",
+    "supervisor"
+  ],
+  "intro": "你正在陪林奶奶整理衣物，她突然停下來，扶著桌子說頭很暈。",
+  "objectives": [
+    "評估意識、生命徵象、發作時間與伴隨症狀",
+    "辨識中風警訊（臉、手、說話、時間）",
+    "依緊急處置流程行動並清楚通報",
+    "在突發事件中管理恐懼、保持專注"
+  ],
+  "start": "n1",
+  "nodes": {
+    "n1": {
+      "type": "judgment",
+      "speaker": "lin",
+      "emotion": "frightened",
+      "bloom": "L3",
+      "sel": "SM",
+      "text": "我突然有點暈，站不太穩……",
+      "options": [
+        {
+          "id": "A",
+          "text": "奶奶，您先坐穩，不要自行走動。我在這裡，我會馬上評估並尋求協助。（扶她坐到有靠背的椅子上）",
+          "rating": "best",
+          "scores": {
+            "knowledge": 2,
+            "higher_order": 1,
+            "sel": 2
+          },
+          "emotion": "worried",
+          "trust": 10,
+          "reply": "好……我坐著。",
+          "feedback": "第一步是預防跌倒：讓長者安全坐下或躺下，並陪在身邊。",
+          "next": "n2"
+        },
+        {
+          "id": "B",
+          "text": "我扶您去床上躺，休息一下就好了。",
+          "rating": "unsafe",
+          "retry": true,
+          "scores": {
+            "knowledge": 0,
+            "higher_order": 0,
+            "sel": 0
+          },
+          "feedback": "頭暈站不穩時移動長者，跌倒風險很高，也會延誤評估。先就地安全坐下。請重新選擇。"
+        },
+        {
+          "id": "C",
+          "text": "我去倒杯熱水給您，您在這裡等我。",
+          "rating": "unsafe",
+          "retry": true,
+          "scores": {
+            "knowledge": 0,
+            "higher_order": 0,
+            "sel": 0
+          },
+          "feedback": "此時不應離開長者，也不宜在未評估吞嚥與意識前給予飲食。請重新選擇。"
+        }
+      ]
+    },
+    "n2": {
+      "type": "knowledge",
+      "speaker": "supervisor",
+      "emotion": "calm",
+      "bloom": "L4",
+      "sel": "RD",
+      "text": "奶奶坐穩了。你要快速檢查哪些中風警訊？",
+      "options": [
+        {
+          "id": "A",
+          "text": "請她微笑看臉是否歪斜、雙手平舉看是否單側無力下垂、說一句話看是否口齒不清，並記下症狀開始的時間。",
+          "rating": "best",
+          "scores": {
+            "knowledge": 2,
+            "higher_order": 2,
+            "sel": 0
+          },
+          "feedback": "正確。臉（Face）、手（Arm）、說話（Speech）、時間（Time）。只要出現任一項，應立即撥打119並記下發作時間。",
+          "next": "n3"
+        },
+        {
+          "id": "B",
+          "text": "量體溫，看有沒有發燒。",
+          "rating": "ok",
+          "scores": {
+            "knowledge": 1,
+            "higher_order": 0,
+            "sel": 0
+          },
+          "feedback": "生命徵象值得量，但突然頭暈、無力時，首要排除的是中風等危急狀況。",
+          "next": "n3"
+        },
+        {
+          "id": "C",
+          "text": "讓她睡一下，醒來再看看。",
+          "rating": "unsafe",
+          "retry": true,
+          "scores": {
+            "knowledge": 0,
+            "higher_order": 0,
+            "sel": 0
+          },
+          "feedback": "中風治療有黃金時間，等待觀察可能錯失治療機會。請重新選擇。"
+        }
+      ]
+    },
+    "n3": {
+      "type": "judgment",
+      "speaker": "narrator",
+      "emotion": "calm",
+      "bloom": "L5",
+      "sel": "RD",
+      "text": "你發現奶奶微笑時右邊嘴角下垂，右手抬不太起來，說話也有點含糊。現在大約是下午2點10分，症狀約在2點05分開始。你會怎麼做？",
+      "options": [
+        {
+          "id": "A",
+          "text": "立即撥打119，清楚說明：地址、年齡、症狀（右側臉歪、右手無力、說話不清）、開始時間2點05分、既往病史（高血壓）；同時通報督導與家屬，陪伴奶奶、不給飲食，準備藥袋。",
+          "rating": "best",
+          "scores": {
+            "knowledge": 2,
+            "higher_order": 2,
+            "sel": 1
+          },
+          "emotion": "frightened",
+          "trust": 5,
+          "reply": "（含糊地）我……怎麼了……",
+          "feedback": "完整的緊急處置：立即求救、提供關鍵資訊、陪伴與安全、通報。",
+          "next": "n4"
+        },
+        {
+          "id": "B",
+          "text": "先打給女兒，問她要不要送醫院。",
+          "rating": "unsafe",
+          "retry": true,
+          "scores": {
+            "knowledge": 0,
+            "higher_order": 0,
+            "sel": 0
+          },
+          "feedback": "出現中風警訊時，第一優先是撥打119，家屬可同步或隨後通知。請重新選擇。"
+        },
+        {
+          "id": "C",
+          "text": "自己開車載奶奶去醫院比較快。",
+          "rating": "poor",
+          "scores": {
+            "knowledge": 0,
+            "higher_order": 0,
+            "sel": 0
+          },
+          "feedback": "救護車可提供途中照護並預先通知醫院啟動中風流程，比自行送醫更安全。",
+          "next": "n4"
+        }
+      ]
+    },
+    "n4": {
+      "type": "dialogue",
+      "speaker": "lin",
+      "emotion": "frightened",
+      "bloom": "L3",
+      "sel": "RS",
+      "text": "（緊緊抓住你的手）我……會不會……",
+      "options": [
+        {
+          "id": "A",
+          "text": "（握住她的手，平穩地說）奶奶，救護車已經在路上了，我會一直陪著您。您不用說話，慢慢呼吸。",
+          "rating": "best",
+          "scores": {
+            "knowledge": 1,
+            "higher_order": 0,
+            "sel": 2
+          },
+          "emotion": "relieved",
+          "trust": 15,
+          "reply": "（點點頭，握緊你的手）",
+          "feedback": "簡短、平穩、誠實的陪伴，能在緊急時刻給予長者安全感。",
+          "next": "end"
+        },
+        {
+          "id": "B",
+          "text": "沒事啦，不會怎樣的！",
+          "rating": "ok",
+          "scores": {
+            "knowledge": 0,
+            "higher_order": 0,
+            "sel": 1
+          },
+          "emotion": "worried",
+          "trust": 0,
+          "feedback": "想安撫是好的，但不實的保證可能讓長者不信任。說明正在發生的事與你的陪伴更好。",
+          "next": "end"
+        },
+        {
+          "id": "C",
+          "text": "（太緊張了，一直滑手機查資料，沒有回應）",
+          "rating": "poor",
+          "scores": {
+            "knowledge": 0,
+            "higher_order": 0,
+            "sel": 0
+          },
+          "emotion": "frightened",
+          "trust": -10,
+          "feedback": "已經求救後，陪伴與觀察意識變化比查資料更重要。注意自己的恐懼是否讓你退縮。",
+          "next": "end"
+        }
+      ]
+    }
+  },
+  "sel_reflection": "面對突發事件，我如何管理恐懼並保持專注？",
+  "wellbeing_task": "回顧自己做對的安全決策與仍需加強的能力。",
+  "ai_reflection": {
+    "case_prompt": "林奶奶突然頭暈、站不穩，你會如何判斷與處理？",
+    "focus_keywords": [
+      "坐下",
+      "臉",
+      "手",
+      "說話",
+      "時間",
+      "119",
+      "不給飲食",
+      "陪伴",
+      "通報"
+    ],
+    "coach_hints": [
+      "你第一個動作是什麼？為什麼？",
+      "哪些徵象讓你判斷是緊急狀況？",
+      "打119時你要提供哪些資訊？",
+      "當下你的恐懼如何出現？你怎麼讓自己專注？"
+    ]
+  },
+  "rubric": {
+    "knowledge": "能辨識中風警訊並說出緊急處置步驟",
+    "higher_order": "能判斷事件緊急程度並排定處置優先順序",
+    "sel": "能在危急情境中管理恐懼並陪伴安撫",
+    "ai_reflection": "能說出判斷證據並修正不完整的處置",
+    "engagement": "完成安全決策回顧"
+  },
+  "pass": {
+    "min_knowledge": 70
+  },
+  "safety_notes": [
+    "疑似中風應立即撥打119並記錄症狀開始時間。",
+    "不要讓長者自行走動，不給予飲食或藥物。",
+    "實際處置依機構緊急應變流程。"
+  ]
+}

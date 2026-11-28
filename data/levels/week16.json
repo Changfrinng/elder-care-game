@@ -1,0 +1,105 @@
+{
+  "id": "W16", "week": 16, "title": "期末挑戰：整合照護與成果展示", "unit": "期末考／成果展示",
+  "bloom": ["L1", "L2", "L3", "L4", "L5", "L6"], "sel": ["SA", "SM", "SO", "RS", "RD"],
+  "scene": "living_room", "characters": ["lin", "daughter", "supervisor"],
+  "intro": "期末挑戰：三個月後的傍晚，你到林奶奶家服務。客廳燈沒開，晚餐放在桌上沒動，奶奶說膝蓋又痛了，剛才起身時有點頭暈。女兒正好打電話來，聽起來很著急。請整合16週所學，完成照護判斷，並向女兒與奶奶說明你的照護計畫。",
+  "objectives": ["在多重問題中辨識立即風險並排定優先順序", "整合生命徵象、疼痛、營養、環境與情緒評估", "兼顧安全、自主、尊嚴與家屬需求，進行共同決策", "以證據說明決策並展示個人照護成長"],
+  "start": "n1",
+  "nodes": {
+    "n1": {
+      "type": "judgment", "speaker": "lin", "emotion": "worried", "bloom": "L4", "sel": "SM",
+      "text": "你來啦……剛剛起來想開燈，頭暈了一下，又坐回來了。膝蓋也在痛。",
+      "options": [
+        { "id": "A", "text": "（先開燈）奶奶，您先坐著不要起來，我在這裡。我先看看您現在的狀況：頭暈還有嗎？有沒有胸悶、手腳無力或說話不清楚？", "rating": "best",
+          "scores": { "knowledge": 2, "higher_order": 2, "sel": 2 }, "emotion": "relieved", "trust": 10,
+          "reply": "現在好一點了，沒有胸悶，手也可以動。",
+          "feedback": "你先排除環境危險（照明）、預防跌倒，並快速篩檢危急徵象（第5、6、7週整合）。", "next": "n2" },
+        { "id": "B", "text": "先扶奶奶去吃晚餐，吃飽就不暈了。", "rating": "unsafe", "retry": true,
+          "scores": { "knowledge": 0, "higher_order": 0, "sel": 0 },
+          "feedback": "頭暈尚未評估就移動長者，跌倒風險高，也可能錯過中風或血壓異常。請重新選擇。" },
+        { "id": "C", "text": "先接女兒的電話，跟她報告。", "rating": "poor",
+          "scores": { "knowledge": 0, "higher_order": 0, "sel": 0 }, "emotion": "lonely", "trust": -10,
+          "feedback": "家屬溝通重要，但眼前的長者與安全評估應優先。", "next": "n2" }
+      ]
+    },
+    "n2": {
+      "type": "knowledge", "speaker": "supervisor", "emotion": "calm", "bloom": "L3", "sel": "RD",
+      "text": "奶奶無危急症狀。你接著要做哪些評估？",
+      "options": [
+        { "id": "A", "text": "休息後依正確方式量血壓與脈搏（必要時坐、站各量一次觀察姿勢性變化）；評估膝痛部位與程度、有無紅腫熱；了解今天進食、喝水與服藥情形；檢查走道是否有絆倒物。", "rating": "best",
+          "scores": { "knowledge": 2, "higher_order": 2, "sel": 0 },
+          "feedback": "完整整合了生命徵象、疼痛、營養水分、用藥與環境評估。", "next": "n3" },
+        { "id": "B", "text": "只量血壓就好。", "rating": "ok",
+          "scores": { "knowledge": 1, "higher_order": 0, "sel": 0 },
+          "feedback": "血壓重要，但頭暈還可能與進食、水分、用藥或姿勢改變有關。", "next": "n3" },
+        { "id": "C", "text": "請奶奶站起來走幾步，看看還會不會暈。", "rating": "unsafe", "retry": true,
+          "scores": { "knowledge": 0, "higher_order": 0, "sel": 0 },
+          "feedback": "以走路測試頭暈很危險。若要觀察姿勢性變化，應在你保護下由坐到站並量測，不是讓她走動。請重新選擇。" }
+      ]
+    },
+    "n3": {
+      "type": "dialogue", "speaker": "daughter", "emotion": "anxious", "bloom": "L5", "sel": "RS",
+      "text": "（視訊中）媽怎麼又不舒服？我真的不放心，是不是該讓她搬來跟我住？",
+      "options": [
+        { "id": "A", "text": "我懂您的擔心。我剛評估過，奶奶目前沒有危急症狀，我會把數值與狀況回報護理人員追蹤。搬家是很大的決定，我們可以先聽奶奶的想法，再一起看有哪些支持方式。", "rating": "best",
+          "scores": { "knowledge": 1, "higher_order": 2, "sel": 2 }, "emotion": "relieved", "trust": 10,
+          "reply": "好……有你在我比較放心。媽，你怎麼想？",
+          "feedback": "以評估結果回應焦慮、說明後續行動，並把決定權帶回長者。", "next": "n4" },
+        { "id": "B", "text": "對，搬去跟您住比較安全。", "rating": "poor",
+          "scores": { "knowledge": 0, "higher_order": 0, "sel": 0 }, "emotion": "anxious", "trust": -10,
+          "feedback": "這超出你的角色，也未考慮奶奶的意願與在地老化的可能。", "next": "n4" },
+        { "id": "C", "text": "奶奶沒事啦，您想太多了。", "rating": "poor",
+          "scores": { "knowledge": 0, "higher_order": 0, "sel": 0 }, "emotion": "worried", "trust": -5,
+          "feedback": "否定家屬的感受會降低信任，也淡化了需要追蹤的變化。", "next": "n4" }
+      ]
+    },
+    "n4": {
+      "type": "emotion", "speaker": "lin", "emotion": "sad", "bloom": "L4", "sel": "SO",
+      "text": "我不想搬走，這是我跟我先生的家……可是我也不想讓女兒擔心。",
+      "options": [
+        { "id": "A", "text": "您很在意這個家，也很在意女兒的感受，兩個都很重要。我們一起想想，怎麼讓您留在家裡，也讓她比較安心。", "rating": "best",
+          "scores": { "knowledge": 0, "higher_order": 2, "sel": 2 }, "emotion": "hopeful", "trust": 15,
+          "reply": "嗯，你們幫我想辦法，我也會配合。",
+          "feedback": "你辨識了奶奶的矛盾情緒（依戀家園＋不想成為負擔），並轉化為共同目標。", "next": "n5" },
+        { "id": "B", "text": "奶奶，女兒也是為您好，您就聽她的吧。", "rating": "poor",
+          "scores": { "knowledge": 0, "higher_order": 0, "sel": 0 }, "emotion": "hurt", "trust": -15,
+          "feedback": "忽略了奶奶的自主權與情感連結。", "next": "n5" },
+        { "id": "C", "text": "那就不要搬，女兒那邊不用管。", "rating": "ok",
+          "scores": { "knowledge": 0, "higher_order": 0, "sel": 1 }, "emotion": "worried", "trust": 0,
+          "feedback": "支持了奶奶的意願，但忽略了她自己也在意女兒的感受。", "next": "n5" }
+      ]
+    },
+    "n5": {
+      "type": "plan", "speaker": "supervisor", "emotion": "calm", "bloom": "L6", "sel": "RD",
+      "text": "請提出你的期末整合照護計畫。",
+      "options": [
+        { "id": "A", "text": "①今日：記錄並回報血壓、頭暈與膝痛，依指示追蹤；協助用餐與補充水分。②安全：走道與床邊加感應夜燈，起身「坐一下再站」。③疼痛與活動：請醫護評估膝痛，調整為坐姿園藝與漸進活動。④社會與情緒：女兒每晚視訊、每週兩天社區據點。⑤家屬：每週提供照護摘要給女兒。兩週後三方一起檢視成效。", "rating": "best",
+          "scores": { "knowledge": 2, "higher_order": 2, "sel": 2 }, "emotion": "grateful", "trust": 15,
+          "reply": "謝謝你，這樣我可以留在家，女兒也比較安心。",
+          "feedback": "計畫具優先順序、整合身心社會需求、包含通報與追蹤評值，並兼顧長者自主與家屬安心。這是16週學習的總成果。", "next": "end" },
+        { "id": "B", "text": "建議女兒請24小時外籍看護。", "rating": "ok",
+          "scores": { "knowledge": 0, "higher_order": 1, "sel": 0 }, "emotion": "worried", "trust": -5,
+          "feedback": "可作為選項之一，但未處理今天的評估、疼痛、營養與奶奶的意願。", "next": "end" },
+        { "id": "C", "text": "提醒奶奶以後小心一點就好。", "rating": "poor",
+          "scores": { "knowledge": 0, "higher_order": 0, "sel": 0 }, "emotion": "sad", "trust": -10,
+          "feedback": "把責任推給長者，沒有具體可行的照護措施。", "next": "end" }
+      ]
+    }
+  },
+  "sel_reflection": "回顧16週，我在自我覺察、自我管理、社會覺察、人際關係與負責任決策中，哪一項進步最多？哪一項還要加強？",
+  "wellbeing_task": "成果展示：寫下「我的高齡照護成長故事」中最有意義的一個時刻，以及你未來的照護承諾。",
+  "ai_reflection": {
+    "case_prompt": "傍晚林奶奶頭暈、膝痛、晚餐沒吃，女兒焦急地想讓她搬家。請說明你的處置順序與整合照護計畫。",
+    "focus_keywords": ["開燈", "坐下", "危急", "血壓", "姿勢", "膝痛", "進食", "水分", "回報", "夜燈", "自主", "女兒", "追蹤"],
+    "coach_hints": ["你最先處理的是哪一個風險？為什麼？", "奶奶和女兒的需求有什麼不同？你如何兼顧？", "你的計畫要如何評值是否有效？"]
+  },
+  "rubric": {
+    "knowledge": "能整合生命徵象、疼痛、營養、環境與緊急徵象評估",
+    "higher_order": "能排定優先順序並提出具評值機制的整合計畫",
+    "sel": "能整合五大SEL能力處理長者與家屬的情緒與期待",
+    "ai_reflection": "能以證據說明並修正整合計畫",
+    "engagement": "完成期末成長故事與成果展示"
+  },
+  "pass": { "min_total": 75, "min_knowledge": 70 },
+  "safety_notes": ["頭暈伴隨胸痛、單側無力、說話不清或意識改變時，應立即撥打119。", "實際處置依機構規範與醫囑。"]
+}

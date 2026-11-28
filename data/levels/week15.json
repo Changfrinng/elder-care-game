@@ -1,0 +1,271 @@
+{
+  "id": "W15",
+  "week": 15,
+  "title": "長者服務經驗總結",
+  "unit": "長者服務經驗總結",
+  "bloom": [
+    "L5",
+    "L6"
+  ],
+  "sel": [
+    "SA",
+    "SM",
+    "SO",
+    "RS",
+    "RD"
+  ],
+  "scene": "living_room",
+  "characters": [
+    "lin",
+    "daughter",
+    "supervisor"
+  ],
+  "intro": "林奶奶術後復健返家，與女兒一起參加照護成果討論。你需要提出個別化照護計畫。",
+  "objectives": [
+    "完成整合性照護評估（身體、心理、社會、生活）",
+    "排定照護優先順序",
+    "提出個別化照護計畫並與長者、家屬共同決策",
+    "評鑑照護成果"
+  ],
+  "start": "n1",
+  "nodes": {
+    "n1": {
+      "type": "dialogue",
+      "speaker": "lin",
+      "emotion": "grateful",
+      "bloom": "L5",
+      "sel": "SA",
+      "text": "謝謝你願意聽我說話，現在我比較有信心了。",
+      "options": [
+        {
+          "id": "A",
+          "text": "謝謝奶奶願意讓我陪您。這15週我也學到很多，特別是要先聽您想要什麼。",
+          "rating": "best",
+          "scores": {
+            "knowledge": 0,
+            "higher_order": 1,
+            "sel": 2
+          },
+          "emotion": "happy",
+          "trust": 10,
+          "feedback": "真誠回應並反思自己的成長。",
+          "next": "n2"
+        },
+        {
+          "id": "B",
+          "text": "這是我的工作啦。",
+          "rating": "ok",
+          "scores": {
+            "knowledge": 0,
+            "higher_order": 0,
+            "sel": 1
+          },
+          "emotion": "calm",
+          "trust": 0,
+          "feedback": "謙虛，但錯過了建立關係與肯定彼此的時刻。",
+          "next": "n2"
+        },
+        {
+          "id": "C",
+          "text": "（點頭，直接開始報告）",
+          "rating": "poor",
+          "scores": {
+            "knowledge": 0,
+            "higher_order": 0,
+            "sel": 0
+          },
+          "emotion": "calm",
+          "trust": -5,
+          "feedback": "忽略了長者表達的情感。",
+          "next": "n2"
+        }
+      ]
+    },
+    "n2": {
+      "type": "dialogue",
+      "speaker": "daughter",
+      "emotion": "worried",
+      "bloom": "L5",
+      "sel": "RS",
+      "text": "我希望媽媽安全，也希望她能保持自己的生活方式。可是這兩個好像很難同時做到？",
+      "options": [
+        {
+          "id": "A",
+          "text": "您的兩個希望都很重要。我們可以一起找出奶奶最在意的生活方式，再看看怎麼用環境調整、輔具和服務安排讓它更安全。",
+          "rating": "best",
+          "scores": {
+            "knowledge": 1,
+            "higher_order": 2,
+            "sel": 2
+          },
+          "emotion": "relieved",
+          "trust": 10,
+          "reply": "（女兒點頭）媽，那你最在意什麼？",
+          "feedback": "你把安全與自主從「二選一」重新框架為「共同找方法」。",
+          "next": "n3"
+        },
+        {
+          "id": "B",
+          "text": "安全第一，其他的都可以犧牲。",
+          "rating": "poor",
+          "scores": {
+            "knowledge": 0,
+            "higher_order": 0,
+            "sel": 0
+          },
+          "emotion": "worried",
+          "trust": -10,
+          "feedback": "犧牲生活品質的安全，會讓長者失去活下去的意義感。",
+          "next": "n3"
+        },
+        {
+          "id": "C",
+          "text": "就照奶奶想要的吧，風險她自己承擔。",
+          "rating": "poor",
+          "scores": {
+            "knowledge": 0,
+            "higher_order": 0,
+            "sel": 0
+          },
+          "emotion": "anxious",
+          "trust": -10,
+          "feedback": "放任不是尊重，照護者仍有責任降低風險並提供資訊。",
+          "next": "n3"
+        }
+      ]
+    },
+    "n3": {
+      "type": "judgment",
+      "speaker": "supervisor",
+      "emotion": "calm",
+      "bloom": "L5",
+      "sel": "RD",
+      "text": "請選擇最完整的整合性照護評估摘要。",
+      "options": [
+        {
+          "id": "A",
+          "text": "身體：高血壓需追蹤、髖部術後復健中、跌倒風險高；心理：害怕跌倒、對自主有強烈期望；社會：獨居、與女兒每週見面、對社區據點有興趣；生活：喜歡種花、習慣傳統飲食、想留在家中。",
+          "rating": "best",
+          "scores": {
+            "knowledge": 2,
+            "higher_order": 2,
+            "sel": 1
+          },
+          "feedback": "完整涵蓋身體、心理、社會與生活四個面向，且引用15週的觀察。",
+          "next": "n4"
+        },
+        {
+          "id": "B",
+          "text": "高血壓、骨折術後、跌倒風險高。",
+          "rating": "ok",
+          "scores": {
+            "knowledge": 1,
+            "higher_order": 0,
+            "sel": 0
+          },
+          "feedback": "只涵蓋身體面向，缺少心理、社會與生活需求。",
+          "next": "n4"
+        },
+        {
+          "id": "C",
+          "text": "奶奶很好，沒有問題了。",
+          "rating": "poor",
+          "scores": {
+            "knowledge": 0,
+            "higher_order": 0,
+            "sel": 0
+          },
+          "feedback": "忽略了持續存在的照護需求。",
+          "next": "n4"
+        }
+      ]
+    },
+    "n4": {
+      "type": "plan",
+      "speaker": "lin",
+      "emotion": "curious",
+      "bloom": "L6",
+      "sel": "RD",
+      "text": "那你們打算怎麼安排？我想先聽聽看。",
+      "options": [
+        {
+          "id": "A",
+          "text": "優先順序：①依醫囑持續復健與血壓追蹤；②居家安全改善（浴室扶手、夜燈）與助行器使用；③每週兩天到社區據點，含園藝活動；④飲食漸進減鈉，保留您喜歡的少量醬菜；⑤女兒每晚視訊。一個月後我們一起檢視，看哪裡要調整，您覺得呢？",
+          "rating": "best",
+          "scores": {
+            "knowledge": 2,
+            "higher_order": 2,
+            "sel": 2
+          },
+          "emotion": "hopeful",
+          "trust": 15,
+          "reply": "好，有我想要的，也有讓女兒安心的。我們就這樣試試看。",
+          "feedback": "個別化、有優先順序、整合多面向、有評值時間點，且由長者參與決定。",
+          "next": "end"
+        },
+        {
+          "id": "B",
+          "text": "安排24小時看護，奶奶不需要再做任何事。",
+          "rating": "poor",
+          "scores": {
+            "knowledge": 0,
+            "higher_order": 0,
+            "sel": 0
+          },
+          "emotion": "hurt",
+          "trust": -15,
+          "reply": "那我不就變成廢人了？",
+          "feedback": "忽略了自主與功能維持，也未與長者討論。",
+          "next": "end"
+        },
+        {
+          "id": "C",
+          "text": "照原本的方式就好。",
+          "rating": "ok",
+          "scores": {
+            "knowledge": 0,
+            "higher_order": 0,
+            "sel": 0
+          },
+          "emotion": "calm",
+          "trust": 0,
+          "feedback": "未反映術後的新需求，也沒有評值機制。",
+          "next": "end"
+        }
+      ]
+    }
+  },
+  "sel_reflection": "15週以來，我對長者的理解、自己的情緒及專業角色有何改變？",
+  "wellbeing_task": "製作「我的高齡照護成長故事」：寫下學習意義、成就感及未來照護承諾。",
+  "ai_reflection": {
+    "case_prompt": "請為林奶奶提出個別化照護計畫，並說明你的優先順序與如何兼顧安全與自主。",
+    "focus_keywords": [
+      "身體",
+      "心理",
+      "社會",
+      "生活",
+      "優先",
+      "復健",
+      "安全",
+      "自主",
+      "共同決定",
+      "評值"
+    ],
+    "coach_hints": [
+      "你的計畫如何回應奶奶與女兒各自的期待？",
+      "你如何決定優先順序？",
+      "一個月後你要用什麼指標評值成效？"
+    ]
+  },
+  "rubric": {
+    "knowledge": "能完成整合性照護評估",
+    "higher_order": "能提出有優先順序與評值機制的個別化計畫",
+    "sel": "能整合五大SEL能力，與長者及家屬共同決策",
+    "ai_reflection": "能比較方案並修正計畫",
+    "engagement": "完成成長故事"
+  },
+  "pass": {
+    "min_total": 75
+  },
+  "safety_notes": []
+}

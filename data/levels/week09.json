@@ -1,0 +1,217 @@
+{
+  "id": "W09",
+  "week": 9,
+  "title": "居家服務技巧：一日活動設計（一）",
+  "unit": "一日活動設計（一）",
+  "bloom": [
+    "L2",
+    "L3",
+    "L6"
+  ],
+  "sel": [
+    "RS",
+    "SO"
+  ],
+  "scene": "living_room",
+  "characters": [
+    "lin",
+    "supervisor"
+  ],
+  "intro": "林奶奶整天坐在電視前，對你提議的活動都搖頭。",
+  "objectives": [
+    "以傾聽與開放式問句了解長者興趣與生活史",
+    "依身體能力、興趣與習慣設計有意義的活動",
+    "安排平衡的一日作息"
+  ],
+  "start": "n1",
+  "nodes": {
+    "n1": {
+      "type": "dialogue",
+      "speaker": "lin",
+      "emotion": "sad",
+      "bloom": "L2",
+      "sel": "RS",
+      "text": "我老了，什麼活動都不想做。",
+      "options": [
+        {
+          "id": "A",
+          "text": "以前您最喜歡做什麼？",
+          "rating": "best",
+          "scores": {
+            "knowledge": 1,
+            "higher_order": 1,
+            "sel": 2
+          },
+          "emotion": "curious",
+          "trust": 10,
+          "reply": "我以前很喜歡種花，陽台都是我種的。",
+          "feedback": "開放式問句與生活史探索，能找到對長者有意義的活動。",
+          "next": "n2"
+        },
+        {
+          "id": "B",
+          "text": "社區有健康操，我幫您報名了。",
+          "rating": "poor",
+          "scores": {
+            "knowledge": 0,
+            "higher_order": 0,
+            "sel": 0
+          },
+          "emotion": "defensive",
+          "trust": -10,
+          "reply": "我又沒說要去。",
+          "feedback": "未經同意就安排，忽略了長者的意願與興趣。",
+          "next": "n2"
+        },
+        {
+          "id": "C",
+          "text": "多動一點對身體好，您要加油喔。",
+          "rating": "ok",
+          "scores": {
+            "knowledge": 1,
+            "higher_order": 0,
+            "sel": 0
+          },
+          "emotion": "sad",
+          "trust": 0,
+          "reply": "唉……",
+          "feedback": "說法正確但空泛，沒有連結到奶奶自己的動機。",
+          "next": "n2"
+        }
+      ]
+    },
+    "n2": {
+      "type": "dialogue",
+      "speaker": "lin",
+      "emotion": "sad",
+      "bloom": "L3",
+      "sel": "SO",
+      "text": "可是現在膝蓋不好，蹲不下去，陽台的花都枯了。",
+      "options": [
+        {
+          "id": "A",
+          "text": "我們可以先從照顧一盆小植物開始，放在桌上，坐著就能澆水、修剪。",
+          "rating": "best",
+          "scores": {
+            "knowledge": 2,
+            "higher_order": 2,
+            "sel": 2
+          },
+          "emotion": "hopeful",
+          "trust": 15,
+          "reply": "坐著也可以喔？那可以試試看。",
+          "feedback": "你調整活動方式來配合身體能力，而不是放棄興趣。",
+          "next": "n3"
+        },
+        {
+          "id": "B",
+          "text": "那就不要種了，看電視也不錯。",
+          "rating": "poor",
+          "scores": {
+            "knowledge": 0,
+            "higher_order": 0,
+            "sel": 0
+          },
+          "emotion": "sad",
+          "trust": -5,
+          "feedback": "放棄有意義的活動，可能讓長者更退縮。",
+          "next": "n3"
+        },
+        {
+          "id": "C",
+          "text": "我幫您把陽台的花都種好。",
+          "rating": "ok",
+          "scores": {
+            "knowledge": 0,
+            "higher_order": 0,
+            "sel": 1
+          },
+          "emotion": "calm",
+          "trust": 0,
+          "reply": "那是你種的，不是我種的啊。",
+          "feedback": "代勞讓奶奶失去參與與成就感。",
+          "next": "n3"
+        }
+      ]
+    },
+    "n3": {
+      "type": "plan",
+      "speaker": "supervisor",
+      "emotion": "calm",
+      "bloom": "L6",
+      "sel": "RD",
+      "text": "請選擇最適合林奶奶的一日活動安排。",
+      "options": [
+        {
+          "id": "A",
+          "text": "早上：起床後坐姿伸展10分鐘、早餐；上午：坐著照顧桌上盆栽、和你聊花；午餐後午休；下午：社區據點或陪同散步（依膝蓋狀況）；晚上：與女兒視訊、固定時間就寢。",
+          "rating": "best",
+          "scores": {
+            "knowledge": 2,
+            "higher_order": 2,
+            "sel": 1
+          },
+          "emotion": "hopeful",
+          "trust": 5,
+          "feedback": "兼顧身體活動、有意義活動、社會連結、休息與作息規律，且以奶奶的興趣為核心。",
+          "next": "end"
+        },
+        {
+          "id": "B",
+          "text": "每天早晚各走路一小時。",
+          "rating": "poor",
+          "scores": {
+            "knowledge": 0,
+            "higher_order": 0,
+            "sel": 0
+          },
+          "feedback": "強度未考量膝關節狀況，也沒有納入興趣與社交。",
+          "next": "end"
+        },
+        {
+          "id": "C",
+          "text": "上午看電視、下午看電視，維持她的習慣。",
+          "rating": "poor",
+          "scores": {
+            "knowledge": 0,
+            "higher_order": 0,
+            "sel": 0
+          },
+          "feedback": "習慣值得尊重，但長時間久坐會加速功能退化，也缺乏有意義的參與。",
+          "next": "end"
+        }
+      ]
+    }
+  },
+  "sel_reflection": "我有沒有真正傾聽長者，而不是只安排自己認為好的活動？",
+  "wellbeing_task": "觀察長者參與有意義活動後的正向情緒，並記錄下來。",
+  "ai_reflection": {
+    "case_prompt": "林奶奶整天坐著看電視，不願參與活動。你會如何設計她的一日活動？",
+    "focus_keywords": [
+      "興趣",
+      "種花",
+      "生活史",
+      "坐姿",
+      "能力",
+      "社交",
+      "作息",
+      "傾聽"
+    ],
+    "coach_hints": [
+      "你怎麼知道奶奶喜歡什麼？",
+      "你如何依照她的膝蓋狀況調整活動？",
+      "這個活動對奶奶的意義是什麼？"
+    ]
+  },
+  "rubric": {
+    "knowledge": "能依身體能力選擇適當活動",
+    "higher_order": "能創造性地調整活動方式",
+    "sel": "能傾聽並以長者興趣為核心",
+    "ai_reflection": "能說明活動設計理由並修正",
+    "engagement": "完成正向情緒觀察紀錄"
+  },
+  "pass": {},
+  "safety_notes": [
+    "活動強度應依長者身體狀況調整，出現疼痛或不適應停止並回報。"
+  ]
+}

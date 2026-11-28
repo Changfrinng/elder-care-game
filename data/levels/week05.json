@@ -1,0 +1,266 @@
+{
+  "id": "W05",
+  "week": 5,
+  "title": "基本生命徵象",
+  "unit": "基本生命徵象",
+  "bloom": [
+    "L1",
+    "L3",
+    "L4"
+  ],
+  "sel": [
+    "SM"
+  ],
+  "scene": "living_room",
+  "characters": [
+    "lin",
+    "supervisor"
+  ],
+  "intro": "你協助林奶奶量血壓，螢幕顯示的數值比她平常高很多。你感覺自己的心跳也快了起來。",
+  "objectives": [
+    "說出正確量測血壓的步驟與影響因素",
+    "辨認異常數值並確認伴隨症狀",
+    "依照機構規範通報；遇危急徵象立即啟動緊急處置",
+    "在緊張時調節情緒、維持專業判斷"
+  ],
+  "start": "n1",
+  "nodes": {
+    "n1": {
+      "type": "emotion",
+      "speaker": "lin",
+      "emotion": "anxious",
+      "bloom": "L3",
+      "sel": "SM",
+      "text": "怎麼了？你臉色怪怪的，是不是我身體出問題？",
+      "options": [
+        {
+          "id": "A",
+          "text": "（深呼吸）奶奶，這次數字比平常高一些。我先確認量測方式和您的身體狀況，再依照照護流程處理，我會陪著您。",
+          "rating": "best",
+          "scores": {
+            "knowledge": 1,
+            "higher_order": 1,
+            "sel": 2
+          },
+          "emotion": "relieved",
+          "trust": 10,
+          "reply": "好，那你慢慢來。",
+          "feedback": "你先調節自己的情緒，再誠實、平穩地說明下一步，能降低奶奶的焦慮。",
+          "next": "n2"
+        },
+        {
+          "id": "B",
+          "text": "天啊，血壓好高！怎麼辦？",
+          "rating": "poor",
+          "scores": {
+            "knowledge": 0,
+            "higher_order": 0,
+            "sel": 0
+          },
+          "emotion": "frightened",
+          "trust": -10,
+          "reply": "你不要嚇我啊！",
+          "feedback": "慌張的反應會放大長者焦慮，焦慮本身也會讓血壓更高。先穩住自己。",
+          "next": "n2"
+        },
+        {
+          "id": "C",
+          "text": "沒事沒事，應該是機器壞了。",
+          "rating": "poor",
+          "scores": {
+            "knowledge": 0,
+            "higher_order": 0,
+            "sel": 1
+          },
+          "emotion": "calm",
+          "trust": 0,
+          "reply": "喔，機器壞了喔。",
+          "feedback": "安撫的意圖是好的，但在尚未確認前就否定數值，可能延誤處理，也不誠實。",
+          "next": "n2"
+        }
+      ]
+    },
+    "n2": {
+      "type": "knowledge",
+      "speaker": "supervisor",
+      "emotion": "calm",
+      "bloom": "L1",
+      "sel": "RD",
+      "text": "重新量測前，你會先檢查哪些因素？",
+      "options": [
+        {
+          "id": "A",
+          "text": "長者是否已靜坐休息約5分鐘、剛才有無活動／喝咖啡／情緒激動、坐姿背有靠且雙腳著地、手臂與心臟同高、袖帶尺寸與位置正確、量測時不說話。",
+          "rating": "best",
+          "scores": {
+            "knowledge": 2,
+            "higher_order": 1,
+            "sel": 0
+          },
+          "feedback": "正確。這些都是常見的量測誤差來源，重新量測前應逐一確認，並間隔1–2分鐘再量。",
+          "next": "n3"
+        },
+        {
+          "id": "B",
+          "text": "換另一隻手馬上再量一次就好。",
+          "rating": "ok",
+          "scores": {
+            "knowledge": 1,
+            "higher_order": 0,
+            "sel": 0
+          },
+          "feedback": "複測是對的，但沒有先排除姿勢、休息、袖帶等誤差，結果可能仍不準確。",
+          "next": "n3"
+        },
+        {
+          "id": "C",
+          "text": "一直量到數值正常為止，再記錄正常的那一次。",
+          "rating": "unsafe",
+          "retry": true,
+          "scores": {
+            "knowledge": 0,
+            "higher_order": 0,
+            "sel": 0
+          },
+          "feedback": "選擇性記錄會掩蓋真實狀況，是錯誤且不安全的做法。所有量測結果都應如實記錄。請重新選擇。"
+        }
+      ]
+    },
+    "n3": {
+      "type": "judgment",
+      "speaker": "narrator",
+      "emotion": "calm",
+      "bloom": "L4",
+      "sel": "RD",
+      "text": "休息後依正確方法複測，血壓仍明顯高於奶奶平常數值。你接下來最先要確認什麼？",
+      "options": [
+        {
+          "id": "A",
+          "text": "詢問並觀察是否有伴隨症狀：劇烈頭痛、胸痛、呼吸困難、視力模糊、單側無力或麻木、說話不清、意識改變；並確認今天是否按時服藥。",
+          "rating": "best",
+          "scores": {
+            "knowledge": 2,
+            "higher_order": 2,
+            "sel": 0
+          },
+          "feedback": "很好。數值要搭配症狀判斷；若出現這些危急徵象，應立即撥打119。",
+          "next": "n4"
+        },
+        {
+          "id": "B",
+          "text": "拿一顆降血壓藥給她吃。",
+          "rating": "unsafe",
+          "retry": true,
+          "scores": {
+            "knowledge": 0,
+            "higher_order": 0,
+            "sel": 0
+          },
+          "feedback": "給藥或額外加藥必須依醫囑，超出實習生職責。請重新選擇。"
+        },
+        {
+          "id": "C",
+          "text": "先記錄，等下次服務再量看看。",
+          "rating": "poor",
+          "scores": {
+            "knowledge": 1,
+            "higher_order": 0,
+            "sel": 0
+          },
+          "feedback": "記錄是對的，但沒有評估症狀與通報，可能延誤處置。",
+          "next": "n4"
+        }
+      ]
+    },
+    "n4": {
+      "type": "judgment",
+      "speaker": "supervisor",
+      "emotion": "calm",
+      "bloom": "L5",
+      "sel": "RD",
+      "text": "奶奶表示沒有頭痛、胸悶或無力，意識清楚，今天早上的藥也吃了。你會怎麼處理？",
+      "options": [
+        {
+          "id": "A",
+          "text": "如實記錄兩次數值、量測條件與症狀評估結果，依機構規範立即通報督導或護理人員，並告訴奶奶若出現不適要馬上呼叫；若後續出現危急症狀，立即撥打119。",
+          "rating": "best",
+          "scores": {
+            "knowledge": 2,
+            "higher_order": 2,
+            "sel": 1
+          },
+          "emotion": "relieved",
+          "trust": 10,
+          "reply": "有人幫我注意就好，謝謝你。",
+          "feedback": "這是完整的處置：記錄、通報、衛教與安全網。即使暫無危急症狀，異常數值也要依規範通報。",
+          "next": "end"
+        },
+        {
+          "id": "B",
+          "text": "沒有症狀就沒事了，不用通報。",
+          "rating": "poor",
+          "scores": {
+            "knowledge": 0,
+            "higher_order": 0,
+            "sel": 0
+          },
+          "emotion": "calm",
+          "trust": 0,
+          "feedback": "沒有症狀不代表不需通報。持續偏高的血壓需要醫護人員評估與追蹤。",
+          "next": "end"
+        },
+        {
+          "id": "C",
+          "text": "直接叫救護車送急診。",
+          "rating": "ok",
+          "scores": {
+            "knowledge": 1,
+            "higher_order": 0,
+            "sel": 0
+          },
+          "emotion": "frightened",
+          "trust": -5,
+          "reply": "要去急診？我沒怎樣啊……",
+          "feedback": "在無危急症狀時，應先依規範通報督導或護理人員判斷；但若有任何疑慮，寧可求助。",
+          "next": "end"
+        }
+      ]
+    }
+  },
+  "sel_reflection": "當我緊張時，如何避免影響專業判斷？",
+  "wellbeing_task": "記錄自己完成一項正確照護程序後的自我效能感。",
+  "ai_reflection": {
+    "case_prompt": "你幫林奶奶量血壓，數值高於平常，奶奶開始擔心。你會如何處理？",
+    "focus_keywords": [
+      "休息",
+      "姿勢",
+      "袖帶",
+      "複測",
+      "症狀",
+      "通報",
+      "記錄",
+      "119",
+      "深呼吸"
+    ],
+    "coach_hints": [
+      "你重新量測前，檢查了哪些可能的誤差？",
+      "哪些伴隨症狀代表要立即撥打119？",
+      "你的緊張如何影響奶奶？你用了什麼方法穩住自己？"
+    ]
+  },
+  "rubric": {
+    "knowledge": "能正確說明量測步驟、誤差因素與危急症狀",
+    "higher_order": "能結合數值與症狀判斷處置層級",
+    "sel": "能在緊張時自我調節，並以平穩語氣安撫長者",
+    "ai_reflection": "能說明證據並修正通報流程",
+    "engagement": "完成自我效能紀錄"
+  },
+  "pass": {
+    "min_knowledge": 70
+  },
+  "safety_notes": [
+    "本遊戲不設定固定通報數值，請依機構規範與醫囑。",
+    "血壓明顯升高並伴隨胸痛、劇烈頭痛、呼吸困難、單側無力、說話不清或意識改變時，應立即撥打119。",
+    "照護實習生不得自行給藥或調整藥物。"
+  ]
+}

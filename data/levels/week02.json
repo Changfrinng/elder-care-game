@@ -1,0 +1,306 @@
+{
+  "id": "W02",
+  "week": 2,
+  "title": "高齡者照護與功能",
+  "unit": "高齡者照護與功能",
+  "bloom": [
+    "L1",
+    "L2",
+    "L3"
+  ],
+  "sel": [
+    "SO"
+  ],
+  "scene": "living_room",
+  "characters": [
+    "lin",
+    "supervisor"
+  ],
+  "intro": "這週你到林奶奶家服務。奶奶最近走路變慢，常常扶著傢俱移動，也開始擔心自己會失去獨立生活的能力。",
+  "objectives": [
+    "區分日常生活活動（ADL）與工具性日常生活活動（IADL）",
+    "觀察並描述長者的功能變化",
+    "依長者能力選擇適當協助程度，避免過度協助",
+    "理解長者擔心失去自主權的感受"
+  ],
+  "start": "n1",
+  "nodes": {
+    "n1": {
+      "type": "dialogue",
+      "speaker": "lin",
+      "emotion": "sad",
+      "bloom": "L2",
+      "sel": "SO",
+      "text": "以前什麼都能自己做，現在連走路都慢吞吞的……",
+      "options": [
+        {
+          "id": "A",
+          "text": "年紀大就是這樣，不用想太多。",
+          "rating": "poor",
+          "scores": {
+            "knowledge": 0,
+            "higher_order": 0,
+            "sel": 0
+          },
+          "emotion": "hurt",
+          "trust": -10,
+          "reply": "……是啦，老了就沒用了。",
+          "feedback": "這句話否定了奶奶的感受，也暗示功能退化無法改善。功能下降可能有可處理的原因（如關節疼痛），值得進一步評估。",
+          "next": "n2"
+        },
+        {
+          "id": "B",
+          "text": "您一定很不習慣。我們一起看看，哪些事情您仍然可以自己完成？",
+          "rating": "best",
+          "scores": {
+            "knowledge": 1,
+            "higher_order": 1,
+            "sel": 2
+          },
+          "emotion": "hopeful",
+          "trust": 15,
+          "reply": "我還是希望自己能做一些事情。",
+          "feedback": "先承接情緒，再把焦點放在「仍保有的能力」，能支持長者的自主感與自我價值。",
+          "next": "n2"
+        },
+        {
+          "id": "C",
+          "text": "沒關係，以後全部交給我來做！",
+          "rating": "poor",
+          "scores": {
+            "knowledge": 0,
+            "higher_order": 0,
+            "sel": 1
+          },
+          "emotion": "worried",
+          "trust": -5,
+          "reply": "全部交給你……那我不就什麼都不能做了？",
+          "feedback": "出於好意，但「全部代勞」會讓長者失去練習機會，加速功能退化，也加深無用感。",
+          "next": "n2"
+        }
+      ]
+    },
+    "n2": {
+      "type": "knowledge",
+      "speaker": "supervisor",
+      "emotion": "calm",
+      "bloom": "L1",
+      "sel": "RD",
+      "text": "請分辨：下列哪一組全部屬於「工具性日常生活活動（IADL）」？",
+      "options": [
+        {
+          "id": "A",
+          "text": "進食、洗澡、穿衣、如廁",
+          "rating": "poor",
+          "scores": {
+            "knowledge": 0,
+            "higher_order": 0,
+            "sel": 0
+          },
+          "feedback": "這些是基本日常生活活動（ADL），屬於自我照顧的基本功能。",
+          "next": "n3"
+        },
+        {
+          "id": "B",
+          "text": "購物、備餐、服藥管理、使用電話、理財",
+          "rating": "best",
+          "scores": {
+            "knowledge": 2,
+            "higher_order": 0,
+            "sel": 0
+          },
+          "feedback": "正確。IADL是獨立生活於社區所需的較複雜能力，例如購物、備餐、家務、服藥管理、使用電話、外出交通與理財。",
+          "next": "n3"
+        },
+        {
+          "id": "C",
+          "text": "移位、行走、上下樓梯、洗澡",
+          "rating": "ok",
+          "scores": {
+            "knowledge": 1,
+            "higher_order": 0,
+            "sel": 0
+          },
+          "feedback": "這些屬於ADL中的活動與移動功能（如巴氏量表項目），不是IADL。",
+          "next": "n3"
+        }
+      ]
+    },
+    "n3": {
+      "type": "judgment",
+      "speaker": "narrator",
+      "emotion": "calm",
+      "bloom": "L2",
+      "sel": "SO",
+      "text": "你觀察到：奶奶起身時需要撐扶手、走路扶著傢俱、膝蓋活動時皺眉；但她能自己吃飯、穿衣，也能看月曆提醒自己吃藥。哪一項描述最貼切？",
+      "options": [
+        {
+          "id": "A",
+          "text": "奶奶的ADL大多能獨立，但移位與行走的功能下降，可能與關節疼痛有關，需要進一步評估與回報。",
+          "rating": "best",
+          "scores": {
+            "knowledge": 2,
+            "higher_order": 2,
+            "sel": 0
+          },
+          "feedback": "很好。你區分了保有的能力與下降的能力，並注意到疼痛這個可能原因，這是功能評估的關鍵。",
+          "next": "n4"
+        },
+        {
+          "id": "B",
+          "text": "奶奶已經失能了，需要全面協助。",
+          "rating": "poor",
+          "scores": {
+            "knowledge": 0,
+            "higher_order": 0,
+            "sel": 0
+          },
+          "feedback": "這是過度推論。觀察顯示奶奶多數ADL仍能獨立，貼上「失能」標籤可能導致過度協助。",
+          "next": "n4"
+        },
+        {
+          "id": "C",
+          "text": "奶奶一切正常，只是年紀大比較慢。",
+          "rating": "poor",
+          "scores": {
+            "knowledge": 0,
+            "higher_order": 0,
+            "sel": 0
+          },
+          "feedback": "這忽略了行走與移位的變化，以及皺眉這個疼痛線索。功能改變需要被記錄與回報。",
+          "next": "n4"
+        }
+      ]
+    },
+    "n4": {
+      "type": "dialogue",
+      "speaker": "lin",
+      "emotion": "worried",
+      "bloom": "L3",
+      "sel": "RS",
+      "text": "（奶奶準備從沙發起身去倒水）你不用扶我啦，我自己可以。",
+      "options": [
+        {
+          "id": "A",
+          "text": "好，您自己來。我站在您旁邊，需要時再扶您一下。椅子扶手可以撐著。",
+          "rating": "best",
+          "scores": {
+            "knowledge": 2,
+            "higher_order": 1,
+            "sel": 2
+          },
+          "emotion": "proud",
+          "trust": 15,
+          "reply": "（慢慢撐起身）你看，我還是可以的嘛。",
+          "feedback": "這是「最少協助、最大自主」的原則：讓長者自己做，但你在旁邊做好保護並提示安全方法。",
+          "next": "n5"
+        },
+        {
+          "id": "B",
+          "text": "不行，太危險了，我直接扶您起來。",
+          "rating": "poor",
+          "scores": {
+            "knowledge": 1,
+            "higher_order": 0,
+            "sel": 0
+          },
+          "emotion": "defensive",
+          "trust": -10,
+          "reply": "我就說我可以了嘛……",
+          "feedback": "你注意到了安全，但忽略了奶奶的意願與能力。過度協助會降低自主感與練習機會。",
+          "next": "n5"
+        },
+        {
+          "id": "C",
+          "text": "好啊，那我去另一個房間整理，您慢慢來。",
+          "rating": "unsafe",
+          "retry": true,
+          "scores": {
+            "knowledge": 0,
+            "higher_order": 0,
+            "sel": 0
+          },
+          "feedback": "奶奶有移位與行走困難，起身時是跌倒高風險時刻。尊重自主不代表離開現場。請重新選擇。"
+        }
+      ]
+    },
+    "n5": {
+      "type": "emotion",
+      "speaker": "supervisor",
+      "emotion": "calm",
+      "bloom": "L2",
+      "sel": "SO",
+      "text": "回顧剛才的互動：奶奶說「你不用扶我」時，她心裡最主要的感受可能是什麼？",
+      "options": [
+        {
+          "id": "A",
+          "text": "她只是不喜歡我。",
+          "rating": "poor",
+          "scores": {
+            "knowledge": 0,
+            "higher_order": 0,
+            "sel": 0
+          },
+          "feedback": "把長者的反應解讀成針對自己，容易讓你產生挫折或防衛。試著從長者的處境去理解。",
+          "next": "end"
+        },
+        {
+          "id": "B",
+          "text": "她想證明自己仍有能力，也擔心被當成沒用的人。",
+          "rating": "best",
+          "scores": {
+            "knowledge": 0,
+            "higher_order": 2,
+            "sel": 2
+          },
+          "feedback": "很好的社會覺察。拒絕協助常常是在保護自主與自尊，而不是拒絕你。",
+          "next": "end"
+        },
+        {
+          "id": "C",
+          "text": "她不知道自己有跌倒風險，所以不需要理會她的感受。",
+          "rating": "ok",
+          "scores": {
+            "knowledge": 1,
+            "higher_order": 0,
+            "sel": 0
+          },
+          "feedback": "跌倒風險確實存在，但這不代表可以忽略她的感受。安全與自主需要同時兼顧。",
+          "next": "end"
+        }
+      ]
+    }
+  },
+  "sel_reflection": "當長者擔心失去自主權時，我應如何表達理解？",
+  "wellbeing_task": "記錄一次成功支持長者自主性的經驗（可以是遊戲中，也可以是生活中）。",
+  "ai_reflection": {
+    "case_prompt": "林奶奶走路變慢，擔心失去獨立生活能力，並拒絕你扶她起身。你會如何兼顧安全與她的自主？",
+    "focus_keywords": [
+      "ADL",
+      "IADL",
+      "自主",
+      "能力",
+      "跌倒",
+      "在旁保護",
+      "疼痛",
+      "回報"
+    ],
+    "coach_hints": [
+      "你觀察到奶奶哪些能力仍然保有？哪些正在下降？",
+      "「全部幫她做」與「讓她自己做、你在旁保護」各有什麼好處與風險？",
+      "膝蓋皺眉這個線索，你會怎麼處理與回報？"
+    ]
+  },
+  "rubric": {
+    "knowledge": "能正確區分ADL與IADL，描述功能變化並選擇適當協助程度",
+    "higher_order": "能分析功能下降的可能原因（如關節疼痛），比較過度協助與在旁保護的影響",
+    "sel": "能理解長者擔心失去自主的感受，以支持能力的語言回應",
+    "ai_reflection": "能說出觀察證據並提出兼顧安全與自主的修正方案",
+    "engagement": "完成SEL反思與支持自主經驗紀錄"
+  },
+  "pass": {},
+  "safety_notes": [
+    "長者起身、移位時為跌倒高風險時刻，照護者應在旁保護。",
+    "新出現的疼痛或功能下降，應記錄並回報督導或護理人員。"
+  ]
+}

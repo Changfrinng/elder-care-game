@@ -1,0 +1,313 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>教師後台｜行為紀錄分析</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700&family=Noto+Serif+TC:wght@600;800&display=swap">
+<style>
+:root{--paper:#fbf8f2;--bg:#efe7da;--ink:#2b2a27;--muted:#6d685f;--line:#e3dccd;--teal:#2f7f78;--teal-soft:#dcefeb;--rose:#c8553d;--good:#3c8d4f;
+  --f-display:"Noto Serif TC",serif;--f-body:"Noto Sans TC","PingFang TC","Microsoft JhengHei",system-ui,sans-serif;color-scheme:light}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--f-body);font-size:15px;line-height:1.6}
+main{max-width:1180px;margin:0 auto;padding-block:24px 48px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));display:flex;flex-direction:column;gap:16px}
+h1{font-family:var(--f-display);font-size:28px;margin:0}
+h2{font-family:var(--f-display);font-size:19px;margin:0}
+.card{background:var(--paper);border:1px solid var(--line);border-radius:12px;padding:14px 16px;display:flex;flex-direction:column;gap:10px;min-width:0}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:flex-end}
+label{display:flex;flex-direction:column;font-size:13px;color:var(--muted);gap:2px}
+input,select,textarea{font:inherit;border:1.5px solid var(--line);border-radius:8px;padding:6px 8px;background:#fff;color:var(--ink)}
+button{font:inherit;cursor:pointer;border:none;background:var(--teal);color:#fff;border-radius:8px;padding:8px 14px;font-weight:700}
+button.ghost{background:transparent;color:var(--teal);border:1.5px solid var(--teal)}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid #e8a33d;outline-offset:2px}
+.meta{font-size:13px;color:var(--muted)}
+.err{color:var(--rose)}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px}
+.stat{background:#fff;border:1px solid var(--line);border-radius:10px;padding:10px}
+.stat b{display:block;font-size:24px;font-variant-numeric:tabular-nums}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;font-size:13px;font-variant-numeric:tabular-nums}
+th,td{border:1px solid var(--line);padding:4px 8px;text-align:right;white-space:nowrap}
+th{background:#f4efe5;text-align:center}
+td.sig{background:#d6ece6;font-weight:700;color:#1d5c55}
+td.neg{color:var(--muted)}
+.codes{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:6px;font-size:13px}
+.codes div{background:#fff;border:1px solid var(--line);border-radius:8px;padding:6px 8px}
+</style>
+</head>
+<body>
+<main>
+  <div><h1>教師後台：行為紀錄分析</h1><p class="meta">照護實習生：林奶奶的16週。讀取學生遊戲行為紀錄，匯出CSV與GSEQ格式，並計算行為轉移的滯後序列分析（Lag 1，調整後殘差）。</p></div>
+
+  <section class="card" id="auth"></section>
+
+  <section class="card">
+    <h2>1. 載入資料</h2>
+    <div class="row">
+      <label>週次<select id="f-week"><option value="">全部</option></select></label>
+      <label>開始日期<input type="date" id="f-from"></label>
+      <label>結束日期<input type="date" id="f-to"></label>
+      <label>學生Email包含<input type="text" id="f-email" placeholder="例如 a123"></label>
+      <button id="load" type="button">從資料庫載入</button>
+    </div>
+    <div class="row">
+      <label>或匯入學生交來的學習紀錄或問卷紀錄（JSON，可多選）<input type="file" id="f-json" accept=".json,application/json" multiple></label>
+    </div>
+    <p class="meta" id="load-msg"></p>
+  </section>
+
+  <section class="card" id="sv-card">
+    <h2>SEL問卷前後測</h2>
+    <p class="meta">社會情緒學習（SEL）問卷25題、五構面（自我覺察、自我管理、社會覺察、人際關係技巧、負責任的決策），五點量表，全部正向計分。學生第一次開始任務前填前測，完成第16週後填後測（可在 config.js 設 <code>survey_post_open: true</code> 提前全班開放）。上方「學生Email包含」篩選也適用於問卷；匯入的學習紀錄JSON若含問卷也會一起分析。</p>
+    <div class="row"><button id="sv-load" type="button">從資料庫載入問卷</button><span class="meta" id="sv-msg"></span></div>
+    <div id="sv-result" hidden>
+      <div class="stats" id="sv-stats"></div>
+      <div class="row">
+        <button id="sv-dl-wide" type="button">下載前後測CSV（每位學生一列，可匯入SPSS）</button>
+        <button id="sv-dl-long" type="button" class="ghost">下載作答明細CSV（每份問卷一列）</button>
+      </div>
+      <b>構面前後測比較（只含前後測都有填的學生，成對樣本 t 檢定）</b>
+      <div class="scroll"><table id="sv-tbl"></table></div>
+      <p class="meta">M＝平均（1–5分）、SD＝標準差；t、p 為雙尾成對樣本 t 檢定；d<sub>z</sub>＝差異平均 ÷ 差異標準差（效果量）；α＝Cronbach's α（以該次施測所有填答者計算）。樣本數少時請謹慎解讀，正式分析建議以 SPSS／R 複核。</p>
+      <b>學生名單</b>
+      <div class="scroll"><table id="sv-students"></table></div>
+    </div>
+  </section>
+
+  <section class="card" id="result" hidden>
+    <h2>2. 概況</h2>
+    <div class="stats" id="stats"></div>
+    <div class="row">
+      <button id="dl-events" type="button">下載完整事件CSV</button>
+      <button id="dl-seq" type="button" class="ghost">下載編碼序列CSV（每場次一列）</button>
+      <button id="dl-sds" type="button" class="ghost">下載GSEQ序列檔（.sds）</button>
+      <button id="dl-lsa" type="button" class="ghost">下載滯後序列分析表CSV</button>
+    </div>
+
+    <h2>3. 行為編碼頻率</h2>
+    <div class="scroll"><table id="freq"></table></div>
+
+    <h2>4. 滯後序列分析（Lag 1）</h2>
+    <div class="row">
+      <label style="flex-direction:row;align-items:center;gap:6px;color:var(--ink)"><input type="checkbox" id="no-repeat"> 排除同一編碼連續重複（如 ET→ET）</label>
+    </div>
+    <p class="meta">轉移只計算同一學生同一場次（session）內的相鄰行為。調整後殘差 z &gt; 1.96 代表該行為轉移顯著（p &lt; .05），以綠色標示。</p>
+    <b>轉移次數</b><div class="scroll"><table id="tf"></table></div>
+    <b>調整後殘差 z</b><div class="scroll"><table id="tz"></table></div>
+    <div id="sig"></div>
+
+    <h2>5. 編碼定義</h2>
+    <div class="codes" id="codes"></div>
+  </section>
+</main>
+<script src="config.js"></script>
+<script src="survey.js"></script>
+<script>
+const CODES = ["ET","RM","AT","SI","FC","FW","CP","WP","CT"];
+const CODE_DEF = {
+  ET:"辨識照護情境｜Exploring tasks：閱讀本週情境、每個決策節點、認識場景中的長者人物",
+  RM:"反思價值與照護規範｜Reading material：閱讀照護知識站（專業知識、規範）、播放／開啟教學影片、SEL反思、AI反思1–4階段、幸福感任務",
+  AT:"接受角色或兩難任務｜Assigning tasks：按下開始情境",
+  SI:"表達同理｜Starting interaction：對話／情緒節點首次選最佳",
+  FC:"選擇正確行動｜Finding correct procedures：知識／判斷／方案節點首次選最佳",
+  FW:"探索偏誤選項｜Finding wrong procedures：選可接受、待加強或不安全選項",
+  CP:"正確程序｜Correct procedures：錯誤後重選正確、AI反思第5階段修正",
+  WP:"辨認錯誤｜Wrong procedures：讀完錯誤選項回饋後繼續或重選",
+  CT:"完成任務｜Completing tasks：完成本週"
+};
+const APP = window.APP_CONFIG || {};
+if (APP.firebase && (!APP.firebase.apiKey || /貼上/.test(APP.firebase.apiKey))) APP.firebase = null;
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;" }[c]));
+let EVENTS = [], db = null, user = null;
+
+for (let w = 1; w <= 16; w++) $("#f-week").insertAdjacentHTML("beforeend", `<option value="${w}">第${w}週</option>`);
+$("#codes").innerHTML = CODES.map(c => `<div><b>${c}</b>　${esc(CODE_DEF[c])}</div>`).join("");
+
+function loadScript(src){return new Promise((ok,bad)=>{const s=document.createElement("script");s.src=src;s.onload=ok;s.onerror=bad;document.head.appendChild(s);});}
+async function initFirebase() {
+  if (!APP.firebase) { $("#auth").innerHTML = `<b>尚未設定 Firebase</b><span class="meta">目前只能用「匯入JSON」分析學生交來的紀錄。設定方式請見 README。</span>`; $("#load").disabled = true; $("#sv-load").disabled = true; return; }
+  const base = "https://www.gstatic.com/firebasejs/10.12.2/";
+  await loadScript(base + "firebase-app-compat.js");
+  await Promise.all([loadScript(base + "firebase-auth-compat.js"), loadScript(base + "firebase-firestore-compat.js")]);
+  firebase.initializeApp(APP.firebase); db = firebase.firestore();
+  firebase.auth().onAuthStateChanged(async u => {
+    user = u;
+    if (!u) { $("#auth").innerHTML = `<div class="row"><button id="si" type="button">以 Google 帳號登入</button><span class="meta">只有已加入教師名單（Firestore 的 admins 集合）的帳號能讀取資料。</span></div>`; $("#si").onclick = () => firebase.auth().signInWithPopup(new firebase.auth.GoogleAuthProvider()).catch(e => alertMsg(e.message)); return; }
+    let isAdmin = false;
+    try { isAdmin = (await db.collection("admins").doc(u.email).get()).exists; } catch (e) { }
+    $("#auth").innerHTML = `<div class="row"><span>已登入：<b>${esc(u.email)}</b>　${isAdmin ? "（教師權限）" : `<span class="err">此帳號沒有教師權限，請在 Firestore 的 admins 集合新增文件，文件ID為 ${esc(u.email)}</span>`}</span><button class="ghost" id="so" type="button">登出</button></div>`;
+    $("#so").onclick = () => firebase.auth().signOut();
+    $("#load").disabled = !isAdmin; $("#sv-load").disabled = !isAdmin;
+  });
+}
+function alertMsg(m) { $("#load-msg").innerHTML = `<span class="err">${esc(m)}</span>`; }
+
+$("#load").onclick = async () => {
+  $("#load-msg").textContent = "載入中…";
+  try {
+    const from = $("#f-from").value ? new Date($("#f-from").value + "T00:00:00").getTime() : 0;
+    const to = $("#f-to").value ? new Date($("#f-to").value + "T23:59:59").getTime() : Date.now() + 864e5;
+    let q = db.collection("events").where("t_ms", ">=", from).where("t_ms", "<=", to).orderBy("t_ms");
+    const snap = await q.get();
+    let rows = snap.docs.map(d => d.data());
+    const w = $("#f-week").value, em = $("#f-email").value.trim().toLowerCase();
+    if (w) rows = rows.filter(r => String(r.week) === w);
+    if (em) rows = rows.filter(r => (r.email || "").toLowerCase().includes(em));
+    EVENTS = rows; analyze(`已從資料庫載入 ${rows.length} 筆事件。`);
+  } catch (e) { alertMsg("載入失敗：" + e.message); }
+};
+$("#f-json").onchange = async e => {
+  const all = [];
+  for (const f of e.target.files) {
+    try { const j = JSON.parse(await f.text()); (Array.isArray(j) ? j : [j]).forEach(r => { (r.events || []).forEach(ev => all.push(ev));
+      if (r.survey) addSurveys(Object.values(r.survey).map(x => Object.assign({ student_label: r.student || "" }, x))); }); }
+    catch (err) { alertMsg(`${f.name} 不是有效的學習紀錄JSON`); }
+  }
+  const w = $("#f-week").value; EVENTS = w ? all.filter(r => String(r.week) === w) : all;
+  if (EVENTS.length) analyze(`已匯入 ${e.target.files.length} 個檔案、${EVENTS.length} 筆事件。`); else $("#load-msg").textContent = `已匯入 ${e.target.files.length} 個檔案（沒有行為事件）。`;
+  if (SURVEYS.length) analyzeSurveys(`目前共有 ${SURVEYS.length} 份問卷（含匯入）。`);
+};
+
+function sessions() {
+  const m = new Map();
+  [...EVENTS].sort((a, b) => a.t_ms - b.t_ms || a.seq - b.seq).forEach(e => { if (!m.has(e.session_id)) m.set(e.session_id, []); m.get(e.session_id).push(e); });
+  return m;
+}
+function lsa(noRepeat) {
+  const f = CODES.map(() => CODES.map(() => 0));
+  for (const evs of sessions().values()) {
+    let seq = evs.filter(e => CODES.includes(e.code)).map(e => e.code);
+    if (noRepeat) seq = seq.filter((c, i) => i === 0 || c !== seq[i - 1]);
+    for (let i = 0; i + 1 < seq.length; i++) f[CODES.indexOf(seq[i])][CODES.indexOf(seq[i + 1])]++;
+  }
+  const N = f.flat().reduce((a, b) => a + b, 0);
+  const rs = f.map(r => r.reduce((a, b) => a + b, 0)), cs = CODES.map((_, j) => f.reduce((a, r) => a + r[j], 0));
+  // 調整後殘差（Allison & Liker；Bakeman & Quera）：z = (f - e) / sqrt(e (1 - r/N)(1 - c/N))
+  const z = f.map((r, i) => r.map((v, j) => { const e = rs[i] * cs[j] / N; const d = Math.sqrt(e * (1 - rs[i] / N) * (1 - cs[j] / N)); return N && d > 0 ? (v - e) / d : null; }));
+  return { f, z, N, rs, cs };
+}
+function analyze(msg) {
+  $("#load-msg").textContent = msg; $("#result").hidden = false;
+  const S = sessions(), students = new Set(EVENTS.map(e => e.email || e.student_label || e.uid));
+  const done = EVENTS.filter(e => e.event === "level_complete");
+  const coded = EVENTS.filter(e => CODES.includes(e.code));
+  $("#stats").innerHTML = [["學生數", students.size], ["遊玩場次", S.size], ["完成場次", done.length], ["事件總數", EVENTS.length], ["已編碼事件", coded.length]]
+    .map(([k, v]) => `<div class="stat"><span class="meta">${k}</span><b>${v}</b></div>`).join("");
+  const cnt = Object.fromEntries(CODES.map(c => [c, 0])); coded.forEach(e => cnt[e.code]++);
+  $("#freq").innerHTML = `<tr><th>編碼</th>${CODES.map(c => `<th>${c}</th>`).join("")}<th>合計</th></tr><tr><th>次數</th>${CODES.map(c => `<td>${cnt[c]}</td>`).join("")}<td>${coded.length}</td></tr><tr><th>比例</th>${CODES.map(c => `<td>${coded.length ? (cnt[c] / coded.length * 100).toFixed(1) : 0}%</td>`).join("")}<td>100%</td></tr>`;
+  drawLsa();
+}
+function drawLsa() {
+  const { f, z, N } = lsa($("#no-repeat").checked);
+  const head = `<tr><th>前 → 後</th>${CODES.map(c => `<th>${c}</th>`).join("")}</tr>`;
+  $("#tf").innerHTML = head + CODES.map((c, i) => `<tr><th>${c}</th>${f[i].map(v => `<td>${v}</td>`).join("")}</tr>`).join("");
+  $("#tz").innerHTML = head + CODES.map((c, i) => `<tr><th>${c}</th>${z[i].map(v => v === null ? `<td class="neg">–</td>` : `<td class="${v > 1.96 ? "sig" : v < 0 ? "neg" : ""}">${v.toFixed(2)}</td>`).join("")}</tr>`).join("");
+  const sig = []; z.forEach((r, i) => r.forEach((v, j) => { if (v !== null && v > 1.96) sig.push([CODES[i], CODES[j], v]); }));
+  sig.sort((a, b) => b[2] - a[2]);
+  $("#sig").innerHTML = `<p><b>顯著行為序列（共 ${sig.length} 條，總轉移數 N = ${N}）：</b>${sig.length ? sig.map(([a, b, v]) => `${a}→${b}（z = ${v.toFixed(2)}）`).join("、") : "無"}</p>`;
+}
+$("#no-repeat").onchange = drawLsa;
+
+function csv(rows) { return "﻿" + rows.map(r => r.map(v => { v = v == null ? "" : typeof v === "object" ? JSON.stringify(v) : String(v); return /[",\n\r]/.test(v) ? `"${v.replace(/"/g, '""')}"` : v; }).join(",")).join("\r\n"); }
+function save(name, text, type = "text/csv;charset=utf-8") { const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([text], { type })); a.download = name; a.click(); }
+const stamp = () => new Date().toISOString().slice(0, 10);
+$("#dl-events").onclick = () => {
+  const cols = ["client_ts", "t_ms", "since_prev_ms", "uid", "email", "student_label", "session_id", "seq", "week", "level", "node", "event", "code", "node_type", "bloom", "sel", "speaker", "speaker_emotion", "option", "rating", "correct", "attempt", "decision_ms", "read_ms", "action", "emotion_after", "trust_delta", "trust_after", "stage", "stage_name", "ai_score", "text_len", "compose_ms", "text", "total", "passed"];
+  save(`events_${stamp()}.csv`, csv([cols, ...[...EVENTS].sort((a, b) => a.t_ms - b.t_ms).map(e => cols.map(c => e[c]))]));
+};
+$("#dl-seq").onclick = () => {
+  const rows = [["email", "uid", "week", "session_id", "start", "n_codes", "completed", "sequence"]];
+  for (const [sid, evs] of sessions()) { const c = evs.filter(e => CODES.includes(e.code)).map(e => e.code); rows.push([evs[0].email || evs[0].student_label, evs[0].uid, evs[0].week, sid, evs[0].client_ts, c.length, evs.some(e => e.event === "level_complete"), c.join(" ")]); }
+  save(`sequences_${stamp()}.csv`, csv(rows));
+};
+$("#dl-sds").onclick = () => {
+  let out = `Event ${CODES.join(" ")};\n`;
+  for (const [sid, evs] of sessions()) { const c = evs.filter(e => CODES.includes(e.code)).map(e => e.code); if (!c.length) continue; out += `% ${evs[0].email || evs[0].student_label || evs[0].uid} 第${evs[0].week}週 ${sid}\n${c.join(" ")} /\n`; }
+  save(`sequences_${stamp()}.sds`, out, "text/plain;charset=utf-8");
+};
+$("#dl-lsa").onclick = () => {
+  const { f, z } = lsa($("#no-repeat").checked);
+  const rows = [["轉移次數", ...CODES], ...CODES.map((c, i) => [c, ...f[i]]), [], ["調整後殘差z", ...CODES], ...CODES.map((c, i) => [c, ...z[i].map(v => v === null ? "" : v.toFixed(3))])];
+  save(`lsa_lag1_${stamp()}.csv`, csv(rows));
+};
+/* ===== SEL問卷前後測 ===== */
+const SV = window.GAME_SURVEY;
+let SURVEYS = [];
+const svKey = r => r.uid || r.email || r.student_label || "(未填學號)";
+const svWho = r => r.email || r.student_label || r.uid || "(未填學號)";
+function addSurveys(list) {
+  const m = new Map(SURVEYS.map(r => [svKey(r) + "|" + r.phase, r]));
+  list.forEach(r => { if (!r || !r.answers || !["pre", "post"].includes(r.phase)) return; const k = svKey(r) + "|" + r.phase, o = m.get(k); if (!o || (r.t_ms || 0) < (o.t_ms || 0)) m.set(k, r); });
+  SURVEYS = [...m.values()];
+}
+function svFiltered() { const em = $("#f-email").value.trim().toLowerCase(); return em ? SURVEYS.filter(r => svWho(r).toLowerCase().includes(em)) : SURVEYS; }
+const mean = a => a.reduce((x, y) => x + y, 0) / a.length;
+const sd = a => a.length > 1 ? Math.sqrt(a.reduce((s, x) => s + (x - mean(a)) ** 2, 0) / (a.length - 1)) : NaN;
+function alpha(rows, items) { // rows: answers 物件陣列
+  rows = rows.filter(r => items.every(q => typeof r[q] === "number")); const k = items.length; if (rows.length < 2 || k < 2) return NaN;
+  const iv = items.map(q => sd(rows.map(r => r[q])) ** 2).reduce((a, b) => a + b, 0), tv = sd(rows.map(r => items.reduce((s, q) => s + r[q], 0))) ** 2;
+  return tv > 0 ? k / (k - 1) * (1 - iv / tv) : NaN;
+}
+function betacf(a, b, x) { let qab = a + b, qap = a + 1, qam = a - 1, c = 1, d = 1 - qab * x / qap; if (Math.abs(d) < 1e-30) d = 1e-30; d = 1 / d; let h = d;
+  for (let m = 1; m <= 200; m++) { const m2 = 2 * m; let aa = m * (b - m) * x / ((qam + m2) * (a + m2)); d = 1 + aa * d; if (Math.abs(d) < 1e-30) d = 1e-30; c = 1 + aa / c; if (Math.abs(c) < 1e-30) c = 1e-30; d = 1 / d; h *= d * c;
+    aa = -(a + m) * (qab + m) * x / ((a + m2) * (qap + m2)); d = 1 + aa * d; if (Math.abs(d) < 1e-30) d = 1e-30; c = 1 + aa / c; if (Math.abs(c) < 1e-30) c = 1e-30; d = 1 / d; const del = d * c; h *= del; if (Math.abs(del - 1) < 3e-12) break; }
+  return h; }
+function lgamma(z) { const g = [76.18009172947146, -86.50532032941677, 24.01409824083091, -1.231739572450155, 0.1208650973866179e-2, -0.5395239384953e-5]; let x = z, y = z, t = x + 5.5; t -= (x + 0.5) * Math.log(t); let s = 1.000000000190015; for (const c of g) s += c / ++y; return -t + Math.log(2.5066282746310005 * s / x); }
+function ibeta(a, b, x) { if (x <= 0) return 0; if (x >= 1) return 1; const bt = Math.exp(lgamma(a + b) - lgamma(a) - lgamma(b) + a * Math.log(x) + b * Math.log(1 - x));
+  return x < (a + 1) / (a + b + 2) ? bt * betacf(a, b, x) / a : 1 - bt * betacf(b, a, 1 - x) / b; }
+function pairedT(pre, post) { const d = post.map((v, i) => v - pre[i]), n = d.length; if (n < 2) return { n, t: NaN, df: n - 1, p: NaN, dz: NaN };
+  const md = mean(d), s = sd(d); if (!(s > 0)) return { n, t: NaN, df: n - 1, p: NaN, dz: NaN, md };
+  const t = md / (s / Math.sqrt(n)), df = n - 1; return { n, t, df, p: ibeta(df / 2, 0.5, df / (df + t * t)), dz: md / s, md }; }
+const f2 = v => Number.isFinite(v) ? v.toFixed(2) : "–", f3 = v => Number.isFinite(v) ? (v < .001 ? "<.001" : v.toFixed(3)) : "–";
+function svScore(r, items) { const v = items.map(q => r.answers[q]); return v.every(x => typeof x === "number") ? mean(v) : NaN; }
+function svGroups() {
+  const by = new Map(); svFiltered().forEach(r => { const k = svKey(r); if (!by.has(k)) by.set(k, {}); by.get(k)[r.phase] = r; });
+  return [...by.values()];
+}
+function analyzeSurveys(msg) {
+  if (!SV) { $("#sv-msg").innerHTML = `<span class="err">找不到 survey.js（請執行 python3 tools/build.py）</span>`; return; }
+  if (msg) $("#sv-msg").textContent = msg;
+  $("#sv-result").hidden = false;
+  const G = svGroups(), pairs = G.filter(g => g.pre && g.post), all = svFiltered();
+  const scales = [...SV.dimensions.map(d => [d.label, d.items]), ["SEL總量表", SV.items.map(i => i.id)]];
+  $("#sv-stats").innerHTML = [["前測份數", G.filter(g => g.pre).length], ["後測份數", G.filter(g => g.post).length], ["前後測配對", pairs.length], ["只有前測", G.filter(g => g.pre && !g.post).length]]
+    .map(([k, v]) => `<div class="stat"><span class="meta">${k}</span><b>${v}</b></div>`).join("");
+  $("#sv-tbl").innerHTML = `<tr><th>構面</th><th>題號</th><th>前測 M</th><th>前測 SD</th><th>後測 M</th><th>後測 SD</th><th>差異</th><th>t</th><th>df</th><th>p</th><th>d<sub>z</sub></th><th>α 前測</th><th>α 後測</th></tr>` +
+    scales.map(([label, items]) => {
+      const a = pairs.map(g => svScore(g.pre, items)), b = pairs.map(g => svScore(g.post, items)), T = pairedT(a, b);
+      const ap = alpha(all.filter(r => r.phase === "pre").map(r => r.answers), items), aq = alpha(all.filter(r => r.phase === "post").map(r => r.answers), items);
+      const nos = items.map(q => +q.slice(1)), rng = `${Math.min(...nos)}–${Math.max(...nos)}`;
+      return `<tr><th style="text-align:left">${esc(label)}</th><td>${rng}</td><td>${a.length ? f2(mean(a)) : "–"}</td><td>${f2(sd(a))}</td><td>${b.length ? f2(mean(b)) : "–"}</td><td>${f2(sd(b))}</td><td>${a.length ? f2(mean(b) - mean(a)) : "–"}</td><td>${f2(T.t)}</td><td>${T.n > 1 ? T.df : "–"}</td><td class="${T.p < .05 ? "sig" : ""}">${f3(T.p)}</td><td>${f2(T.dz)}</td><td>${f2(ap)}</td><td>${f2(aq)}</td></tr>`;
+    }).join("");
+  const tot = r => r ? r.total ?? SV.items.reduce((s, i) => s + (r.answers[i.id] || 0), 0) : null, day = r => r ? (r.submitted_at || "").slice(0, 10) : "";
+  $("#sv-students").innerHTML = `<tr><th>學生</th><th>前測日期</th><th>前測總分</th><th>前測平均</th><th>後測日期</th><th>後測總分</th><th>後測平均</th><th>總分差異</th></tr>` +
+    G.sort((x, y) => svWho(x.pre || x.post).localeCompare(svWho(y.pre || y.post))).map(g => { const r = g.pre || g.post, a = tot(g.pre), b = tot(g.post);
+      return `<tr><td style="text-align:left">${esc(svWho(r))}</td><td>${day(g.pre) || "–"}</td><td>${a ?? "–"}</td><td>${g.pre ? f2(a / SV.items.length) : "–"}</td><td>${day(g.post) || "–"}</td><td>${b ?? "–"}</td><td>${g.post ? f2(b / SV.items.length) : "–"}</td><td>${a != null && b != null ? (b - a > 0 ? "+" : "") + (b - a) : "–"}</td></tr>`; }).join("");
+}
+$("#sv-load").onclick = async () => {
+  $("#sv-msg").textContent = "載入中…";
+  try { const snap = await db.collection("surveys").get(); SURVEYS = []; addSurveys(snap.docs.map(d => d.data())); analyzeSurveys(`已從資料庫載入 ${SURVEYS.length} 份問卷。`); }
+  catch (e) { $("#sv-msg").innerHTML = `<span class="err">載入失敗：${esc(e.message)}（若顯示權限不足，請重新執行 firebase deploy 套用新的 firestore.rules）</span>`; }
+};
+$("#f-email").addEventListener("input", () => { if (!$("#sv-result").hidden) analyzeSurveys(); });
+function svCols(prefix) { return [...SV.items.map(i => `${prefix}_${i.id}`), ...SV.dimensions.map(d => `${prefix}_${d.id}_mean`), `${prefix}_total`, `${prefix}_mean`, `${prefix}_submitted_at`, `${prefix}_duration_sec`]; }
+function svVals(r) { if (!r) return svCols("x").map(() => ""); const dm = d => f2(svScore(r, d.items)).replace("–", "");
+  const t = SV.items.reduce((s, i) => s + (r.answers[i.id] || 0), 0);
+  return [...SV.items.map(i => r.answers[i.id] ?? ""), ...SV.dimensions.map(dm), t, (t / SV.items.length).toFixed(2), r.submitted_at || "", r.duration_ms ? Math.round(r.duration_ms / 1000) : ""]; }
+$("#sv-dl-wide").onclick = () => {
+  const rows = [["student", "email", "uid", "student_label", "paired", ...svCols("pre"), ...svCols("post"), "diff_total", ...SV.dimensions.map(d => `diff_${d.id}`)]];
+  svGroups().forEach(g => { const r = g.pre || g.post, a = svVals(g.pre), b = svVals(g.post), n = SV.items.length, nd = SV.dimensions.length;
+    rows.push([svWho(r), r.email || "", r.uid || "", r.student_label || "", !!(g.pre && g.post), ...a, ...b,
+      g.pre && g.post ? b[n + nd] - a[n + nd] : "", ...SV.dimensions.map(d => g.pre && g.post ? (svScore(g.post, d.items) - svScore(g.pre, d.items)).toFixed(2) : "")]); });
+  save(`sel_survey_prepost_${stamp()}.csv`, csv(rows));
+};
+$("#sv-dl-long").onclick = () => {
+  const rows = [["student", "email", "uid", "student_label", "phase", "survey_version", "levels_completed", ...svCols("v").map(c => c.slice(2))]];
+  svFiltered().sort((a, b) => (a.t_ms || 0) - (b.t_ms || 0)).forEach(r => rows.push([svWho(r), r.email || "", r.uid || "", r.student_label || "", r.phase, r.survey_version || "", r.levels_completed ?? "", ...svVals(r)]));
+  save(`sel_survey_responses_${stamp()}.csv`, csv(rows));
+};
+initFirebase().catch(e => alertMsg("無法連線 Firebase：" + e.message));
+</script>
+</body>
+</html>

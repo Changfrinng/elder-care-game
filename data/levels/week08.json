@@ -1,0 +1,302 @@
+{
+  "id": "W08",
+  "week": 8,
+  "title": "期中挑戰：高齡照護整合任務",
+  "unit": "期中考",
+  "bloom": [
+    "L1",
+    "L2",
+    "L3",
+    "L4",
+    "L5"
+  ],
+  "sel": [
+    "SA"
+  ],
+  "scene": "living_room",
+  "characters": [
+    "lin",
+    "supervisor",
+    "daughter"
+  ],
+  "intro": "期中挑戰：這兩週林奶奶食慾差、活動減少，常坐著打瞌睡，客廳的電線還橫在走道上。女兒今天剛好也在。請整合第1–7週所學，完成照護判斷。",
+  "objectives": [
+    "辨認多重照護問題",
+    "排定照護優先順序",
+    "選擇照護行動並說明理由",
+    "覺察自己最容易忽略的需求"
+  ],
+  "start": "n1",
+  "nodes": {
+    "n1": {
+      "type": "knowledge",
+      "speaker": "supervisor",
+      "emotion": "calm",
+      "bloom": "L1",
+      "sel": "RD",
+      "text": "進門後，你第一件該做的事是？",
+      "options": [
+        {
+          "id": "A",
+          "text": "洗手、跟奶奶和女兒打招呼並說明今天的服務、同時觀察奶奶精神狀況與環境。",
+          "rating": "best",
+          "scores": {
+            "knowledge": 2,
+            "higher_order": 0,
+            "sel": 1
+          },
+          "feedback": "正確，回到第1週的基本原則。",
+          "next": "n2"
+        },
+        {
+          "id": "B",
+          "text": "直接開始量血壓。",
+          "rating": "poor",
+          "scores": {
+            "knowledge": 0,
+            "higher_order": 0,
+            "sel": 0
+          },
+          "feedback": "沒有打招呼與說明，也跳過了手部衛生。",
+          "next": "n2"
+        },
+        {
+          "id": "C",
+          "text": "先跟女兒討論奶奶的問題。",
+          "rating": "ok",
+          "scores": {
+            "knowledge": 1,
+            "higher_order": 0,
+            "sel": 0
+          },
+          "feedback": "家屬意見重要，但奶奶本人才是照護對象，應先向她打招呼並讓她參與。",
+          "next": "n2"
+        }
+      ]
+    },
+    "n2": {
+      "type": "judgment",
+      "speaker": "supervisor",
+      "emotion": "calm",
+      "bloom": "L2",
+      "sel": "SO",
+      "text": "奶奶最近「常坐著打瞌睡、食慾差、活動減少」。下列哪一種解讀最恰當？",
+      "options": [
+        {
+          "id": "A",
+          "text": "這可能與睡眠、情緒低落、疼痛、營養或疾病變化有關，需要進一步觀察並回報，不能只認為是老化。",
+          "rating": "best",
+          "scores": {
+            "knowledge": 2,
+            "higher_order": 2,
+            "sel": 1
+          },
+          "feedback": "很好，整合了第2、3、5週的觀念：功能與需求的改變都可能有原因。",
+          "next": "n3"
+        },
+        {
+          "id": "B",
+          "text": "老人家就是愛睏，正常。",
+          "rating": "poor",
+          "scores": {
+            "knowledge": 0,
+            "higher_order": 0,
+            "sel": 0
+          },
+          "feedback": "把變化歸因為老化，可能錯過可處理的問題。",
+          "next": "n3"
+        },
+        {
+          "id": "C",
+          "text": "她一定是憂鬱症。",
+          "rating": "poor",
+          "scores": {
+            "knowledge": 0,
+            "higher_order": 1,
+            "sel": 0
+          },
+          "feedback": "注意到情緒是好的，但診斷應由專業人員進行。你的角色是觀察、描述與回報。",
+          "next": "n3"
+        }
+      ]
+    },
+    "n3": {
+      "type": "judgment",
+      "speaker": "supervisor",
+      "emotion": "calm",
+      "bloom": "L5",
+      "sel": "RD",
+      "text": "以下問題，你會如何排序處理？①走道電線 ②食慾差 ③活動減少 ④情緒低落",
+      "options": [
+        {
+          "id": "A",
+          "text": "先立即排除走道電線（即刻安全風險、可馬上處理）；再量生命徵象並了解食慾與情緒；回報督導，與奶奶討論漸進活動計畫。",
+          "rating": "best",
+          "scores": {
+            "knowledge": 2,
+            "higher_order": 2,
+            "sel": 1
+          },
+          "feedback": "你依「立即危險 → 評估 → 計畫」排序，並說明理由。",
+          "next": "n4"
+        },
+        {
+          "id": "B",
+          "text": "先處理食慾，因為營養最重要。",
+          "rating": "ok",
+          "scores": {
+            "knowledge": 1,
+            "higher_order": 1,
+            "sel": 0
+          },
+          "feedback": "營養重要，但電線是隨時可能造成跌倒的立即風險，而且可以馬上排除。",
+          "next": "n4"
+        },
+        {
+          "id": "C",
+          "text": "先帶奶奶出去散步增加活動量。",
+          "rating": "poor",
+          "scores": {
+            "knowledge": 0,
+            "higher_order": 0,
+            "sel": 0
+          },
+          "feedback": "在未評估精神狀況與生命徵象前就增加活動，可能不安全。",
+          "next": "n4"
+        }
+      ]
+    },
+    "n4": {
+      "type": "dialogue",
+      "speaker": "daughter",
+      "emotion": "anxious",
+      "bloom": "L3",
+      "sel": "RS",
+      "text": "我媽是不是越來越差了？要不要乾脆請外籍看護，或送去機構？",
+      "options": [
+        {
+          "id": "A",
+          "text": "我能理解您很擔心。這兩週的變化需要先請護理人員評估原因，再一起討論。這件事也很需要聽聽奶奶自己的想法，我們可以三個人一起談。",
+          "rating": "best",
+          "scores": {
+            "knowledge": 1,
+            "higher_order": 2,
+            "sel": 2
+          },
+          "emotion": "relieved",
+          "trust": 10,
+          "reply": "（女兒看向奶奶）媽，你覺得呢？",
+          "feedback": "你同理家屬焦慮、回到評估，並把長者帶回決策中心。",
+          "next": "n5"
+        },
+        {
+          "id": "B",
+          "text": "對，送機構比較安全。",
+          "rating": "poor",
+          "scores": {
+            "knowledge": 0,
+            "higher_order": 0,
+            "sel": 0
+          },
+          "emotion": "anxious",
+          "trust": -10,
+          "feedback": "這超出你的角色，也忽略了奶奶的意願與目前問題可能可以改善。",
+          "next": "n5"
+        },
+        {
+          "id": "C",
+          "text": "您不用擔心，奶奶很好。",
+          "rating": "poor",
+          "scores": {
+            "knowledge": 0,
+            "higher_order": 0,
+            "sel": 1
+          },
+          "emotion": "worried",
+          "trust": -5,
+          "feedback": "否認家屬觀察到的變化，會損害信任，也不正確。",
+          "next": "n5"
+        }
+      ]
+    },
+    "n5": {
+      "type": "emotion",
+      "speaker": "supervisor",
+      "emotion": "calm",
+      "bloom": "L5",
+      "sel": "SA",
+      "text": "在這個整合任務中，你覺得自己最容易忽略哪一種需求？",
+      "options": [
+        {
+          "id": "A",
+          "text": "我比較容易只看身體問題，忽略奶奶的情緒與她想要的生活方式。",
+          "rating": "best",
+          "scores": {
+            "knowledge": 0,
+            "higher_order": 1,
+            "sel": 2
+          },
+          "feedback": "誠實的自我覺察是持續進步的起點。把它放進你的能力雷達圖。",
+          "next": "end"
+        },
+        {
+          "id": "B",
+          "text": "我比較容易只顧情緒，忘了檢查安全與生命徵象。",
+          "rating": "best",
+          "scores": {
+            "knowledge": 0,
+            "higher_order": 1,
+            "sel": 2
+          },
+          "feedback": "很好的覺察。同理之外，安全判斷也是照護者的責任。",
+          "next": "end"
+        },
+        {
+          "id": "C",
+          "text": "我都沒有忽略什麼。",
+          "rating": "poor",
+          "scores": {
+            "knowledge": 0,
+            "higher_order": 0,
+            "sel": 0
+          },
+          "feedback": "每個人都有盲點。試著回顧前面的選擇，看看哪裡不是最佳選項。",
+          "next": "end"
+        }
+      ]
+    }
+  },
+  "sel_reflection": "在多重照護問題下，我最容易忽略哪一種需求？",
+  "wellbeing_task": "回顧期中學習進步，依五項評分面向為自己打分（1–5分），完成個人能力雷達圖。",
+  "ai_reflection": {
+    "case_prompt": "林奶奶食慾差、活動減少，家中有跌倒風險，女兒提議送機構。請提出你的整合照護判斷與優先順序。",
+    "focus_keywords": [
+      "優先",
+      "立即風險",
+      "電線",
+      "生命徵象",
+      "食慾",
+      "情緒",
+      "回報",
+      "奶奶意願",
+      "家屬"
+    ],
+    "coach_hints": [
+      "你的排序依據是什麼？",
+      "你如何讓奶奶參與關於她自己生活的決定？",
+      "女兒的焦慮，你怎麼回應？"
+    ]
+  },
+  "rubric": {
+    "knowledge": "能整合第1–7週知識辨認問題",
+    "higher_order": "能說明優先順序與理由",
+    "sel": "能同理家屬並維護長者自主",
+    "ai_reflection": "能比較不同排序並修正",
+    "engagement": "完成能力雷達圖"
+  },
+  "pass": {
+    "min_total": 70,
+    "min_knowledge": 70
+  },
+  "safety_notes": []
+}

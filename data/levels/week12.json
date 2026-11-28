@@ -1,0 +1,261 @@
+{
+  "id": "W12",
+  "week": 12,
+  "title": "口腔清潔與身體照顧",
+  "unit": "口腔清潔與身體照顧",
+  "bloom": [
+    "L2",
+    "L3",
+    "L4"
+  ],
+  "sel": [
+    "SM",
+    "RS"
+  ],
+  "scene": "bathroom",
+  "characters": [
+    "lin",
+    "supervisor"
+  ],
+  "intro": "協助林奶奶刷牙時，她皺眉把頭轉開。",
+  "objectives": [
+    "觀察口腔問題（牙齦紅腫、出血、潰瘍、假牙不合）",
+    "選擇溫和合適的口腔清潔方法",
+    "判斷何時需要轉介牙醫",
+    "長者反覆拒絕時保持耐心"
+  ],
+  "start": "n1",
+  "nodes": {
+    "n1": {
+      "type": "dialogue",
+      "speaker": "lin",
+      "emotion": "pain",
+      "bloom": "L3",
+      "sel": "SM",
+      "text": "刷牙會痛，我不想刷。",
+      "options": [
+        {
+          "id": "A",
+          "text": "會痛一定很不舒服。我可以先看看您哪裡痛嗎？我會輕輕的，您隨時可以叫我停。",
+          "rating": "best",
+          "scores": {
+            "knowledge": 1,
+            "higher_order": 1,
+            "sel": 2
+          },
+          "emotion": "relieved",
+          "trust": 10,
+          "reply": "你慢慢跟我說，我比較不害怕。",
+          "feedback": "同理疼痛、請求同意、給予控制權（可喊停），能降低恐懼。",
+          "next": "n2"
+        },
+        {
+          "id": "B",
+          "text": "不刷牙會蛀牙，忍一下就好。",
+          "rating": "poor",
+          "scores": {
+            "knowledge": 1,
+            "higher_order": 0,
+            "sel": 0
+          },
+          "emotion": "frightened",
+          "trust": -10,
+          "feedback": "忽略疼痛可能錯過口腔問題，也讓長者更害怕清潔。",
+          "next": "n2"
+        },
+        {
+          "id": "C",
+          "text": "那就不刷了，漱口就好。",
+          "rating": "ok",
+          "scores": {
+            "knowledge": 0,
+            "higher_order": 0,
+            "sel": 1
+          },
+          "emotion": "calm",
+          "trust": 0,
+          "feedback": "漱口可作為暫時替代，但沒有觀察疼痛原因。",
+          "next": "n2"
+        }
+      ]
+    },
+    "n2": {
+      "type": "judgment",
+      "speaker": "narrator",
+      "emotion": "calm",
+      "bloom": "L4",
+      "sel": "RD",
+      "text": "你在光線充足處觀察，發現下排牙齦紅腫、輕碰會出血，左側假牙邊緣處有一個小破皮。你的判斷是？",
+      "options": [
+        {
+          "id": "A",
+          "text": "可能有牙齦發炎與假牙壓迫造成的傷口，需要記錄並回報，建議安排牙醫評估假牙是否需要調整。",
+          "rating": "best",
+          "scores": {
+            "knowledge": 2,
+            "higher_order": 2,
+            "sel": 0
+          },
+          "feedback": "正確。牙齦出血、口腔傷口、假牙不合都是需要轉介的徵象；持續兩週未癒合的口腔傷口更需就醫。",
+          "next": "n3"
+        },
+        {
+          "id": "B",
+          "text": "牙齦出血就要更用力刷才會好。",
+          "rating": "poor",
+          "scores": {
+            "knowledge": 0,
+            "higher_order": 0,
+            "sel": 0
+          },
+          "feedback": "用力刷會加重傷害。應使用軟毛牙刷輕柔清潔並轉介評估。",
+          "next": "n3"
+        },
+        {
+          "id": "C",
+          "text": "老人牙齦流血很正常。",
+          "rating": "poor",
+          "scores": {
+            "knowledge": 0,
+            "higher_order": 0,
+            "sel": 0
+          },
+          "feedback": "牙齦出血不是正常老化，代表口腔有發炎問題。",
+          "next": "n3"
+        }
+      ]
+    },
+    "n3": {
+      "type": "knowledge",
+      "speaker": "supervisor",
+      "emotion": "calm",
+      "bloom": "L3",
+      "sel": "RD",
+      "text": "在就醫前，今天的口腔清潔可以怎麼做？",
+      "options": [
+        {
+          "id": "A",
+          "text": "取下假牙另外清潔並讓牙齦休息；用超軟毛牙刷或口腔清潔棉棒輕柔清潔，避開傷口；採坐姿、頭微前傾，避免嗆咳。",
+          "rating": "best",
+          "scores": {
+            "knowledge": 2,
+            "higher_order": 1,
+            "sel": 1
+          },
+          "feedback": "正確。溫和清潔、假牙分開處理、注意姿勢預防嗆咳。",
+          "next": "n4"
+        },
+        {
+          "id": "B",
+          "text": "假牙戴著一起刷就好。",
+          "rating": "poor",
+          "scores": {
+            "knowledge": 0,
+            "higher_order": 0,
+            "sel": 0
+          },
+          "feedback": "假牙應取下清潔，才能清潔牙齦並觀察傷口。",
+          "next": "n4"
+        },
+        {
+          "id": "C",
+          "text": "讓她躺平再刷。",
+          "rating": "unsafe",
+          "retry": true,
+          "scores": {
+            "knowledge": 0,
+            "higher_order": 0,
+            "sel": 0
+          },
+          "feedback": "躺平時進行口腔清潔容易嗆咳或吸入。應採坐姿或抬高床頭、頭微前傾。請重新選擇。"
+        }
+      ]
+    },
+    "n4": {
+      "type": "emotion",
+      "speaker": "lin",
+      "emotion": "defensive",
+      "bloom": "L3",
+      "sel": "SM",
+      "text": "（刷到一半又推開）好了好了，不要了！",
+      "options": [
+        {
+          "id": "A",
+          "text": "（停下來，放慢語速）好，我們先休息一下。剛才是不是碰到會痛的地方？等您準備好，我們再刷剩下一點點，您來決定。",
+          "rating": "best",
+          "scores": {
+            "knowledge": 1,
+            "higher_order": 1,
+            "sel": 2
+          },
+          "emotion": "relieved",
+          "trust": 10,
+          "reply": "……好啦，那你輕一點。",
+          "feedback": "你調節了自己的急躁，給予休息與控制權，用溫和語氣重新合作。",
+          "next": "end"
+        },
+        {
+          "id": "B",
+          "text": "快好了，再忍一下嘛！（繼續刷）",
+          "rating": "poor",
+          "scores": {
+            "knowledge": 0,
+            "higher_order": 0,
+            "sel": 0
+          },
+          "emotion": "hurt",
+          "trust": -15,
+          "feedback": "長者表示停止時繼續操作，違反同意原則，也會加深對照護的恐懼。",
+          "next": "end"
+        },
+        {
+          "id": "C",
+          "text": "（嘆氣）每次都這樣……",
+          "rating": "poor",
+          "scores": {
+            "knowledge": 0,
+            "higher_order": 0,
+            "sel": 0
+          },
+          "emotion": "sad",
+          "trust": -10,
+          "feedback": "你的挫折透過語氣傳遞給長者。覺察情緒，然後選擇回應。",
+          "next": "end"
+        }
+      ]
+    }
+  },
+  "sel_reflection": "當長者反覆拒絕照護時，我如何保持耐心？",
+  "wellbeing_task": "記錄自己成功使用溫和語氣完成溝通的經驗。",
+  "ai_reflection": {
+    "case_prompt": "林奶奶因牙齦不舒服而抗拒口腔清潔，你會如何處理？",
+    "focus_keywords": [
+      "牙齦",
+      "出血",
+      "假牙",
+      "傷口",
+      "軟毛",
+      "坐姿",
+      "嗆咳",
+      "轉介",
+      "牙醫",
+      "耐心"
+    ],
+    "coach_hints": [
+      "你觀察到哪些口腔問題？",
+      "哪些情況需要轉介牙醫？",
+      "當奶奶推開你時，你的第一個情緒是什麼？"
+    ]
+  },
+  "rubric": {
+    "knowledge": "能辨識口腔問題並選擇適當清潔方法",
+    "higher_order": "能判斷轉介時機",
+    "sel": "能在反覆拒絕中保持耐心與尊重",
+    "ai_reflection": "能說明觀察證據並修正溝通方式",
+    "engagement": "完成溫和溝通紀錄"
+  },
+  "pass": {},
+  "safety_notes": [
+    "口腔清潔應採坐姿或抬高床頭，預防嗆咳與吸入。"
+  ]
+}
