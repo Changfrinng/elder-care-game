@@ -1136,20 +1136,34 @@ const mustLogin = () => Tracker.enabled && APP.require_login !== false && !Track
  * ========================================================= */
 const SURVEY = window.GAME_SURVEY || null;
 const Survey = {
-  remote: {}, synced: false, cur: null,
+  remote: {}, remoteProgress: {}, synced: false, cur: null, prompted: false,
   who() { return (Tracker.user && Tracker.user.uid) || "local"; },
   all() { return store.get("elder-care-survey") || {}; },
   mine() { return Object.assign({}, this.all()[this.who()] || {}, this.remote); },
   done(phase) { return !!this.mine()[phase]; },
+  unlockId() { return SURVEY.post_unlock_level || "W16"; },
   postOpen() {
     if (!SURVEY) return false;
     if (APP.survey_post_open) return true;
-    const done = store.get("elder-care-results") || {};
-    return !!done[SURVEY.post_unlock_level || "W16"];
+    const id = this.unlockId(), done = store.get("elder-care-results") || {}, prog = (store.get("elder-care-progress") || {})[this.who()] || {};
+    return !!(done[id] || prog[id] || this.remoteProgress[id]);
+  },
+  // 記錄第16週進度（完成全部決策節點或看到結果頁）→ 開放後測。存在本機＋Firestore users/{uid}（換裝置也有效）
+  markProgress(levelId, stage) {
+    if (!SURVEY || levelId !== this.unlockId()) return;
+    const all = store.get("elder-care-progress") || {}, mine = all[this.who()] || (all[this.who()] = {});
+    mine[levelId] = mine[levelId] === "completed" ? "completed" : stage; store.set("elder-care-progress", all);
+    if (Tracker.db && Tracker.user) { this.remoteProgress[levelId] = stage;
+      Tracker.db.collection("users").doc(Tracker.user.uid).set({ progress: { [levelId]: { [stage]: firebase.firestore.FieldValue.serverTimestamp() } } }, { merge: true }).catch(e => console.warn("progress write failed", e)); }
+  },
+  // 回到地圖時：已開放後測但還沒填 → 自動跳出（每次開啟網頁提醒一次）
+  maybePrompt() {
+    if (this.prompted || !SURVEY || mustLogin() || (Tracker.user && !this.synced) || !this.postOpen() || this.done("post") || !$("#survey").hidden || !menu || menu.hidden) return;
+    this.prompted = true; this.open("post");
   },
   needPre() { return !!SURVEY && SURVEY.pre_required !== false && !this.done("pre"); },
   async sync() {
-    this.remote = {}; this.synced = false;
+    this.remote = {}; this.remoteProgress = {}; this.synced = false; this.prompted = false;
     if (!SURVEY || !Tracker.db || !Tracker.user) { this.synced = true; return; }
     const uid = Tracker.user.uid;
     try {
@@ -1157,6 +1171,7 @@ const Survey = {
       if (a.exists) this.remote.pre = a.data();
       if (b.exists) this.remote.post = b.data();
     } catch (e) { console.warn("survey read failed", e); }
+    try { const u = await Tracker.db.collection("users").doc(uid).get(); if (u.exists) { const d = u.data(); this.remoteProgress = Object.assign({}, d.results || {}, d.progress || {}); } } catch (e) { console.warn("progress read failed", e); }
     this.synced = true;
   },
   score(answers) {
@@ -1190,6 +1205,7 @@ const Survey = {
     const dl = $("#sv-dl"); if (dl) dl.onclick = () => this.download();
   },
   compare(pre, post) {
+    if (!SURVEY.dimensions.every(d => pre.dims && post.dims && pre.dims[d.id] && post.dims[d.id])) return "";
     return `<div class="bars">${SURVEY.dimensions.map(d => { const a = pre.dims[d.id].mean, b = post.dims[d.id].mean;
       return `<div class="bar"><span>${esc(d.label)}</span><span class="track sv-track"><i style="width:${a / 5 * 100}%" class="sv-pre"></i><i style="width:${b / 5 * 100}%"></i></span><span class="num">${a.toFixed(1)}→${b.toFixed(1)}</span></div>`; }).join("")}</div>
       <p class="meta">淺色條＝前測、深色條＝後測（各構面平均，1–5分）。</p>`;
@@ -1282,6 +1298,7 @@ function renderMenu() {
   $("#lock-note").hidden = !locked;
   islandState = { done, locked }; refreshIslandLabels();
   Survey.renderBtn();
+  setTimeout(() => Survey.maybePrompt(), 600);
   if (mapView.sel && !$("#island-card").hidden) showIslandCard(mapView.sel);
   $("#disclaimer").textContent = CFG.disclaimer;
   const sid = $("#student-id"); sid.value = store.get("elder-care-sid") || ""; sid.oninput = () => store.set("elder-care-sid", sid.value);
@@ -1383,7 +1400,8 @@ function textStep({ title, prompt, key, next, label, event }) {
   $("#ok").onclick = () => { if (ta.value.trim().length < 10) { $("#cnt").textContent = "請至少寫10個字"; return; } S[key] = ta.value.trim();
     Tracker.log(event, { text: S[key], text_len: S[key].length, compose_ms: Date.now() - shown }); next(); };
 }
-function showSelReflection() { textStep({ title: "SEL反思", prompt: S.L.sel_reflection, key: "sel", label: "進入AI反思", event: "sel_reflection_submit", next: () => showCoach(1) }); }
+function showSelReflection() { Survey.markProgress(S.L.id, "nodes_done"); showSelReflection0(); }
+function showSelReflection0() { textStep({ title: "SEL反思", prompt: S.L.sel_reflection, key: "sel", label: "進入AI反思", event: "sel_reflection_submit", next: () => showCoach(1) }); }
 function showCoach(stage) {
   focus("supervisor"); chars.supervisor.setEmotion("calm");
   const info = CFG.reflection_stages[stage - 1];
@@ -1444,6 +1462,7 @@ function showResults() {
   const record = buildRecord(r, total, passed);
   Tracker.saveSession(record);
   const all = store.get("elder-care-results") || {}; all[S.L.id] = { total, passed, at: record.finished_at }; store.set("elder-care-results", all); Tracker.syncResults().catch(() => { });
+  Survey.markProgress(S.L.id, "completed");
   inner.innerHTML = `<h2>第${S.L.week}週結果</h2>
     <div class="pass ${passed ? "yes" : "no"}">${passed ? "通關！" : "尚未通關"}　總分 ${total} / 100</div>
     <div class="bars">${Object.entries(CFG.score_weights).map(([k, w]) => `<div class="bar"><span>${w.label}<span class="meta">（${w.weight}%）</span></span><span class="track"><i style="width:${r[k]}%"></i></span><span class="num">${r[k]}%</span></div>`).join("")}</div>
@@ -1456,6 +1475,7 @@ function showResults() {
     $("#back").insertAdjacentHTML("beforebegin", `<button class="btn" id="go-post" type="button">填寫後測問卷</button>`);
     inner.querySelector(".pass").insertAdjacentHTML("afterend", `<div class="fb best">${S.L.id === SURVEY.post_unlock_level ? "<b>恭喜完成16週任務！</b>" : "<b>老師已開放後測問卷。</b>"}請按「填寫後測問卷」，再填一次學期初的SEL問卷（約5分鐘）。</div>`);
     $("#go-post").onclick = () => Survey.open("post", backToMenu);
+    Survey.prompted = true; setTimeout(() => { if ($("#survey").hidden && !Survey.done("post") && $("#go-post")) Survey.open("post"); }, 1500);
   }
   const json = JSON.stringify(record, null, 2);
   $("#copy").onclick = () => { Tracker.log("record_copy"); navigator.clipboard.writeText(json).then(() => $("#msg").textContent = "已複製", () => { const t = $("#rec"); t.hidden = false; t.value = json; t.select(); $("#msg").textContent = "請手動複製上方文字"; }); };
