@@ -72,6 +72,7 @@ ul.obj{margin:0;padding-left:20px}
 .bubble.coach{background:var(--teal-soft);align-self:flex-start;border-top-left-radius:3px}
 .bubble.me{background:#fff;border:1px solid var(--line);align-self:flex-end;border-top-right-radius:3px}
 .stages{display:flex;gap:4px;flex-wrap:wrap}
+.coach-actions{position:sticky;bottom:-14px;background:var(--paper);padding:8px 0 14px;margin-bottom:-14px;display:flex;flex-direction:column;gap:8px;border-top:1px solid var(--line);z-index:1}
 .stage-pill{font-size:12px;padding:2px 8px;border-radius:999px;border:1px solid var(--line);color:var(--muted)}
 .stage-pill.on{background:var(--teal);color:#fff;border-color:var(--teal)}
 .stage-pill.done{background:var(--teal-soft);color:var(--teal);border-color:var(--teal-soft)}
@@ -1352,28 +1353,34 @@ function showSelReflection() { textStep({ title: "SEL反思", prompt: S.L.sel_re
 function showCoach(stage) {
   focus("supervisor"); chars.supervisor.setEmotion("calm");
   const info = CFG.reflection_stages[stage - 1];
-  const hist = S.reflection.map(r => `<div class="bubble coach"><b>${r.name}</b>\n${esc(r.question)}</div><div class="bubble me">${esc(r.answer)}</div><div class="bubble coach">${esc(r.reply)}</div>`).join("");
+  const done = S.reflection.find(r => r.stage === stage);   // 本階段已作答過（例如重新整理畫面）→ 直接顯示「下一階段」
+  const bubbles = r => `<div class="bubble coach"><b>${esc(r.name)}</b>\n${esc(r.stage === 1 ? S.L.ai_reflection.case_prompt + "\n" + r.question : r.question)}</div><div class="bubble me">${esc(r.answer)}</div><div class="bubble coach">${esc(r.reply)}</div>`;
+  const nextLabel = stage < 5 ? `下一階段：${CFG.reflection_stages[stage].stage}. ${CFG.reflection_stages[stage].name}` : "前往幸福感任務";
   inner.innerHTML = `<h3>AI反思教練</h3>
-    <div class="stages">${CFG.reflection_stages.map(s => `<span class="stage-pill ${s.stage < stage ? "done" : s.stage === stage ? "on" : ""}">${s.stage}. ${s.name}</span>`).join("")}</div>
+    <div class="stages">${CFG.reflection_stages.map(s => `<span class="stage-pill ${s.stage < stage || (done && s.stage === stage) ? "done" : s.stage === stage ? "on" : ""}">${s.stage}. ${s.name}</span>`).join("")}</div>
     ${stage === 1 ? `<p class="meta">情境：${esc(S.L.ai_reflection.case_prompt)}</p>` : ""}
-    <div class="chat">${hist}<div class="bubble coach"><b>${info.name}</b>\n${esc(stage === 1 ? S.L.ai_reflection.case_prompt + "\n" + info.question : info.question)}</div></div>
-    <textarea id="ta" rows="3" placeholder="輸入你的回答"></textarea>
-    <div class="row"><button class="btn" id="send" type="button">送出</button><span class="meta" id="cnt">${COACH_ENDPOINT ? "已連接AI端點" : "目前使用離線規則式教練（可替換為生成式AI）"}</span></div>`;
-  panel.scrollTop = panel.scrollHeight;
+    <div class="chat">${S.reflection.map(bubbles).join("")}${done ? "" : `<div class="bubble coach"><b>${esc(info.name)}</b>\n${esc(stage === 1 ? S.L.ai_reflection.case_prompt + "\n" + info.question : info.question)}</div>`}</div>
+    <div class="coach-actions">${done ? "" : `<textarea id="ta" rows="3" placeholder="輸入你的回答"></textarea>`}
+    <div class="row"><button class="btn" id="send" type="button">${done ? nextLabel : "送出"}</button><span class="meta" id="cnt">${done ? `已完成第 ${stage} 階段（共5階段），請按「${stage < 5 ? "下一階段" : "前往幸福感任務"}」繼續。` : COACH_ENDPOINT ? "已連接AI端點" : "目前使用離線規則式教練（可替換為生成式AI）"}</span></div></div>`;
+  const btn = $("#send"), cnt = $("#cnt");
+  const reveal = () => { panel.scrollTop = panel.scrollHeight; requestAnimationFrame(() => { panel.scrollTop = panel.scrollHeight; btn.scrollIntoView({ block: "nearest" }); }); };
+  reveal();
+  if (done) { btn.onclick = () => stage < 5 ? showCoach(stage + 1) : showWellbeing(); btn.focus({ preventScroll: true }); return; }
   const ta = $("#ta"); ta.focus({ preventScroll: true });
   const shown = Date.now();
-  $("#send").onclick = async () => {
-    const answer = ta.value.trim(); if (answer.length < 4) { $("#cnt").textContent = "請先輸入回答"; return; }
-    $("#send").disabled = true; $("#cnt").textContent = "教練思考中…";
-    Tracker.log("ai_reflection_submit", { stage, stage_name: info.name, text: answer, text_len: answer.length, compose_ms: Date.now() - shown });
-    const res = await coachRespond({ level: S.L, stage, stageInfo: info, answer, history: S.reflection });
+  let busy = false;
+  btn.onclick = async () => {
+    if (busy) return;
+    const answer = ta.value.trim(); if (answer.length < 4) { cnt.textContent = "請先輸入回答"; return; }
+    busy = true; btn.disabled = true; cnt.textContent = "教練思考中…";
+    try { Tracker.log("ai_reflection_submit", { stage, stage_name: info.name, text: answer, text_len: answer.length, compose_ms: Date.now() - shown }); } catch (e) { console.warn("log failed", e); }
+    let res;
+    try { res = await coachRespond({ level: S.L, stage, stageInfo: info, answer, history: S.reflection }); }
+    catch (e) { console.warn("coach failed", e); res = { reply: "（教練暫時無法回應，你的回答已保存。）請繼續下一階段。", score: answer.length >= 15 ? 1 : 0, provider: "error" }; }
+    S.reflection = S.reflection.filter(r => r.stage !== stage);
     S.reflection.push({ stage, name: info.name, question: info.question, answer, reply: res.reply, score: res.score, provider: res.provider, time: new Date().toISOString() });
-    Tracker.log("ai_feedback", { stage, stage_name: info.name, text: res.reply, ai_score: res.score, provider: res.provider });
-    inner.querySelector(".chat").insertAdjacentHTML("beforeend", `<div class="bubble me">${esc(answer)}</div><div class="bubble coach">${esc(res.reply)}</div>`);
-    ta.remove(); $("#send").remove(); $("#cnt").textContent = "";
-    const nb = document.createElement("button"); nb.className = "btn"; nb.type = "button"; nb.textContent = stage < 5 ? "下一階段" : "前往幸福感任務";
-    nb.onclick = () => stage < 5 ? showCoach(stage + 1) : showWellbeing();
-    inner.lastElementChild.prepend(nb); panel.scrollTop = panel.scrollHeight;
+    try { Tracker.log("ai_feedback", { stage, stage_name: info.name, text: res.reply, ai_score: res.score, provider: res.provider }); } catch (e) { console.warn("log failed", e); }
+    showCoach(stage);   // 重新繪製：顯示回饋＋固定在面板底部的「下一階段」按鈕
   };
 }
 function showWellbeing() { textStep({ title: "學習幸福感任務", prompt: S.L.wellbeing_task, key: "wellbeing", label: "查看本週結果", event: "wellbeing_submit", next: showResults }); }
