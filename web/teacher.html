@@ -41,6 +41,15 @@ td.neg{color:var(--muted)}
 
   <section class="card" id="auth"></section>
 
+  <section class="card" id="pg-card">
+    <h2>全班學習統計與學生完成進度</h2>
+    <div class="stats" id="pg-site"><span class="meta">讀取統計中…</span></div>
+    <p class="meta">上面的數字與遊戲地圖右側「學習統計」卡相同（Firestore 的 stats 集合，不需登入即可讀取）。下方「學生完成進度」會合併三種來源：學生的完成場次紀錄（sessions）、完成事件（events）、以及學生瀏覽器補傳的過關紀錄（users 的 results）。學生只要用當初玩的裝置再登入遊戲一次（或按「補傳我的過關紀錄」），之前只存在他們瀏覽器裡的過關資料就會自動補上。</p>
+    <div class="row"><button id="pg-load" type="button" disabled>載入學生完成進度</button><button id="pg-dl" type="button" class="ghost" hidden>下載完成進度CSV</button><span class="meta" id="pg-msg"></span></div>
+    <div class="scroll"><table id="pg-tbl"></table></div>
+    <p class="meta" id="pg-legend" hidden>✓＝已通關　△＝已完成但未達通關標準　空白＝尚無紀錄</p>
+  </section>
+
   <section class="card">
     <h2>1. 載入資料</h2>
     <div class="row">
@@ -138,9 +147,49 @@ async function initFirebase() {
     try { isAdmin = (await db.collection("admins").doc(u.email).get()).exists; } catch (e) { }
     $("#auth").innerHTML = `<div class="row"><span>已登入：<b>${esc(u.email)}</b>　${isAdmin ? "（教師權限）" : `<span class="err">此帳號沒有教師權限，請在 Firestore 的 admins 集合新增文件，文件ID為 ${esc(u.email)}</span>`}</span><button class="ghost" id="so" type="button">登出</button></div>`;
     $("#so").onclick = () => firebase.auth().signOut();
-    $("#load").disabled = !isAdmin; $("#sv-load").disabled = !isAdmin;
+    $("#load").disabled = !isAdmin; $("#sv-load").disabled = !isAdmin; $("#pg-load").disabled = !isAdmin;
   });
 }
+/* ===== 全班學習統計（REST，免登入）與學生完成進度 ===== */
+async function loadSiteStats() {
+  const fb = APP.firebase; if (!fb) { $("#pg-site").innerHTML = ""; return; }
+  try {
+    const r = await fetch(`https://firestore.googleapis.com/v1/projects/${fb.projectId}/databases/(default)/documents/stats?pageSize=300&key=${fb.apiKey}`, { cache: "no-store" });
+    if (!r.ok) throw new Error("HTTP " + r.status);
+    const docs = (await r.json()).documents || [], num = f => Number(f && (f.integerValue ?? f.doubleValue) || 0);
+    const site = (docs.find(d => d.name.endsWith("/site")) || {}).fields || {};
+    const pct = (a, b) => b ? Math.round(a / b * 100) + "%" : "—";
+    $("#pg-site").innerHTML = [["瀏覽次數", num(site.views)], ["登入學生", num(site.users)], ["遊玩人次", num(site.plays)], ["完成人次", num(site.completes)], ["完成率", pct(num(site.completes), num(site.plays))]]
+      .map(([k, v]) => `<div class="stat"><span class="meta">${k}</span><b>${v}</b></div>`).join("");
+  } catch (e) { $("#pg-site").innerHTML = `<span class="err">讀取統計失敗：${esc(e.message)}</span>`; }
+}
+let PROGRESS = [];
+const LV = Array.from({ length: 16 }, (_, i) => "W" + String(i + 1).padStart(2, "0"));
+$("#pg-load").onclick = async () => {
+  $("#pg-msg").textContent = "載入中…";
+  try {
+    const [us, ss, es] = await Promise.all([db.collection("users").get(), db.collection("sessions").get(), db.collection("events").where("event", "==", "level_complete").get()]);
+    const P = new Map(), who = uid => { if (!P.has(uid)) P.set(uid, { uid, email: "", name: "", last_login: null, lv: {} }); return P.get(uid); };
+    const put = (p, lid, passed, at, src) => { if (!lid) return; const c = p.lv[lid] || (p.lv[lid] = { passed: false, at: "", src: new Set() }); c.passed = c.passed || !!passed; if (at && at > c.at) c.at = at; c.src.add(src); };
+    let nRes = 0;
+    us.forEach(d => { const u = d.data(), p = who(d.id); p.email = u.email || p.email; p.name = u.name || ""; p.last_login = u.last_login ? u.last_login.toDate() : null;
+      Object.entries(u.results || {}).forEach(([lid, r]) => { nRes++; put(p, lid, r.passed, r.at || "", "本機補傳"); }); });
+    ss.forEach(d => { const r = d.data(); if (!r.uid) return; const p = who(r.uid); p.email = p.email || r.email || r.student || ""; put(p, r.level, r.passed, r.finished_at || "", "場次紀錄"); });
+    es.forEach(d => { const e = d.data(); if (!e.uid) return; const p = who(e.uid); p.email = p.email || e.email || ""; put(p, e.level, e.passed, e.client_ts || "", "完成事件"); });
+    const em = $("#f-email").value.trim().toLowerCase();
+    PROGRESS = [...P.values()].filter(p => !em || p.email.toLowerCase().includes(em)).sort((a, b) => Object.keys(b.lv).length - Object.keys(a.lv).length || a.email.localeCompare(b.email));
+    const done = PROGRESS.filter(p => Object.keys(p.lv).length);
+    $("#pg-tbl").innerHTML = `<tr><th>學生</th><th>完成週數</th><th>通關週數</th>${LV.map((_, i) => `<th>${i + 1}</th>`).join("")}<th>最後完成</th></tr>` + PROGRESS.map(p => {
+      const ks = Object.keys(p.lv), last = ks.map(k => p.lv[k].at).sort().pop() || "";
+      return `<tr><td style="text-align:left">${esc(p.email || p.uid)}${p.name ? `<br><span class="meta">${esc(p.name)}</span>` : ""}</td><td>${ks.length}</td><td>${ks.filter(k => p.lv[k].passed).length}</td>${LV.map(l => { const c = p.lv[l]; return `<td title="${c ? esc([...c.src].join("、") + " " + c.at) : ""}">${c ? (c.passed ? "✓" : "△") : ""}</td>`; }).join("")}<td>${esc(last.slice(0, 10))}</td></tr>`; }).join("");
+    $("#pg-dl").hidden = false; $("#pg-legend").hidden = false;
+    $("#pg-msg").textContent = `共 ${PROGRESS.length} 位學生，其中 ${done.length} 位有完成紀錄（場次紀錄 ${ss.size} 筆、完成事件 ${es.size} 筆、本機補傳 ${nRes} 筆）。`;
+  } catch (e) { $("#pg-msg").innerHTML = `<span class="err">載入失敗：${esc(e.message)}</span>`; }
+};
+$("#pg-dl").onclick = () => save(`progress_${stamp()}.csv`, csv([["email", "name", "uid", "completed_weeks", "passed_weeks", ...LV], ...PROGRESS.map(p => { const ks = Object.keys(p.lv);
+  return [p.email, p.name, p.uid, ks.length, ks.filter(k => p.lv[k].passed).length, ...LV.map(l => p.lv[l] ? (p.lv[l].passed ? "passed" : "completed") : "")]; })]));
+loadSiteStats();
+
 function alertMsg(m) { $("#load-msg").innerHTML = `<span class="err">${esc(m)}</span>`; }
 
 $("#load").onclick = async () => {

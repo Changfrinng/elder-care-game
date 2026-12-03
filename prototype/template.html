@@ -954,6 +954,7 @@ const Tracker = {
   enabled: !!APP.firebase, db: null, user: null, authReady: !APP.firebase, error: "", lastT: 0,
   async init() {
     if (!this.enabled) return;
+    Stats.watchRest();
     try {
       const base = `https://www.gstatic.com/firebasejs/${FB_VER}/`;
       await loadScript(base + "firebase-app-compat.js");
@@ -973,6 +974,7 @@ const Tracker = {
         this.user = u ? { uid: u.uid, email: u.email, name: u.displayName || "" } : null;
         if (u) { try { const ud = await this.db.collection("users").doc(u.uid).get(); if (!ud.exists) Stats.bump("users"); } catch (e) { } }
         if (u) this.db.collection("users").doc(u.uid).set({ email: u.email, name: u.displayName || "", last_login: firebase.firestore.FieldValue.serverTimestamp() }, { merge: true }).catch(console.warn);
+        if (u) this.syncResults();
         await Survey.sync();
         renderAuth();
       });
@@ -1000,6 +1002,15 @@ const Tracker = {
     }, d);
     S.lastT = now; S.events.push(e);
     if (this.db && this.user) this.db.collection("events").add(Object.assign({ server_ts: firebase.firestore.FieldValue.serverTimestamp() }, e)).catch(err => console.warn("event write failed", err));
+  },
+  // 把這台裝置上的過關紀錄（elder-care-results）補傳到 users/{uid}.results，讓教師頁能看到每位學生完成了哪些週次。
+  // 每次登入與每次完成關卡都會自動執行；以前紀錄寫入失敗、只存在學生瀏覽器的資料也會因此補上。
+  syncResults() {
+    if (!this.db || !this.user) return Promise.resolve(0);
+    const local = store.get("elder-care-results") || {}, n = Object.keys(local).length;
+    if (!n) return Promise.resolve(0);
+    return this.db.collection("users").doc(this.user.uid).set({ email: this.user.email, results: local, results_synced_at: firebase.firestore.FieldValue.serverTimestamp() }, { merge: true })
+      .then(() => n).catch(err => { console.warn("results sync failed", err); throw err; });
   },
   saveSession(record) {
     if (this.db && this.user) this.db.collection("sessions").doc(S.sessionId).set(Object.assign({ uid: this.user.uid, email: this.user.email, server_ts: firebase.firestore.FieldValue.serverTimestamp() }, JSON.parse(JSON.stringify(record)))).catch(err => console.warn("session write failed", err));
@@ -1037,12 +1048,33 @@ const Stats = {
     if (levelId) b.set(Tracker.db.collection("stats").doc(levelId), inc, { merge: true });
     b.commit().catch(e => console.warn("stats write failed", e));
   },
+  live: false,
+  apply(id, v) { if (id === "site") this.data.site = Object.assign({ views: 0, users: 0, plays: 0, completes: 0 }, v); else this.data.weeks[id] = Object.assign({ plays: 0, completes: 0 }, v); },
   listen() {
-    Tracker.db.collection("stats").onSnapshot(snap => {
-      snap.forEach(d => { if (d.id === "site") this.data.site = Object.assign({ views: 0, users: 0, plays: 0, completes: 0 }, d.data()); else this.data.weeks[d.id] = Object.assign({ plays: 0, completes: 0 }, d.data()); });
+    Tracker.db.collection("stats").onSnapshot({ includeMetadataChanges: true }, snap => {
+      // 瀏覽器快取是空的（尚未連上伺服器）時不要把畫面蓋成 0，改由下面的 REST 讀取補上
+      if (snap.metadata.fromCache && snap.empty) return;
+      if (!snap.metadata.fromCache) this.live = true;
+      snap.forEach(d => this.apply(d.id, d.data()));
       renderStats();
-    }, e => console.warn("stats read failed", e));
+    }, e => { console.warn("stats read failed", e); this.rest(); });
   },
+  // 備援：直接用 Firestore REST API 讀取統計（不依賴 Firebase SDK、IndexedDB 快取或即時連線），
+  // 避免 SDK 載入失敗、校園網路擋即時連線、或瀏覽器快取損毀時統計全部顯示 0。
+  async rest() {
+    const fb = APP.firebase; if (!fb) return;
+    try {
+      const r = await fetch(`https://firestore.googleapis.com/v1/projects/${fb.projectId}/databases/(default)/documents/stats?pageSize=300&key=${fb.apiKey}`, { cache: "no-store" });
+      if (!r.ok) throw new Error("HTTP " + r.status);
+      const j = await r.json();
+      (j.documents || []).forEach(doc => {
+        const v = {}; for (const [k, f] of Object.entries(doc.fields || {})) v[k] = Number(f.integerValue ?? f.doubleValue ?? 0);
+        this.apply(doc.name.split("/").pop(), v);
+      });
+      renderStats();
+    } catch (e) { console.warn("stats REST read failed", e); }
+  },
+  watchRest() { if (this.local()) return; this.rest(); setInterval(() => { if (!this.live) this.rest(); }, 60000); },
   week(id) { return this.data.weeks[id] || { plays: 0, completes: 0 }; }
 };
 const pct = (a, b) => b ? Math.round(a / b * 100) : 0;
@@ -1075,10 +1107,12 @@ function renderAuth() {
   if (!Tracker.enabled) { box.hidden = true; sidRow.hidden = false; renderMenu(); return; }
   box.hidden = false; sidRow.hidden = true;
   if (!Tracker.authReady) box.innerHTML = `<span class="meta">正在連線登入服務…</span>`;
-  else if (Tracker.user) box.innerHTML = `<span>已登入：<b>${esc(Tracker.user.name || "")}</b> <span class="meta">${esc(Tracker.user.email)}</span></span><span class="meta">你的遊戲過程會自動記錄，供課程研究使用。</span><button class="btn ghost" id="signout" type="button">登出</button>`;
+  else if (Tracker.user) box.innerHTML = `<span>已登入：<b>${esc(Tracker.user.name || "")}</b> <span class="meta">${esc(Tracker.user.email)}</span></span><span class="meta">你的遊戲過程會自動記錄，供課程研究使用。</span><button class="btn ghost" id="resync" type="button">補傳我的過關紀錄</button><button class="btn ghost" id="signout" type="button">登出</button><span class="meta" id="resync-msg"></span>`;
   else box.innerHTML = `<button class="btn gbtn" id="signin" type="button"><span class="g">G</span>使用 Google 帳號登入</button><span class="meta">用你的 Gmail 直接登入，不需要註冊。</span>${Tracker.error ? `<span class="err">${esc(Tracker.error)}</span>` : ""}`;
   const si = $("#signin"); if (si) si.onclick = () => Tracker.signIn();
   const so = $("#signout"); if (so) so.onclick = () => Tracker.signOut();
+  const rs = $("#resync"); if (rs) rs.onclick = () => { const m = $("#resync-msg"); m.textContent = "補傳中…";
+    Tracker.syncResults().then(n => m.textContent = n ? `已補傳 ${n} 個關卡的過關紀錄，謝謝！` : "這台裝置沒有過關紀錄（請用當初玩遊戲的那台電腦／手機與瀏覽器）。").catch(() => m.textContent = "補傳失敗，請確認網路後再按一次。"); };
   renderMenu();
 }
 const mustLogin = () => Tracker.enabled && APP.require_login !== false && !Tracker.user;
@@ -1398,7 +1432,7 @@ function showResults() {
   Tracker.log("level_complete", { total, passed, scores_pct: r, final_trust: S.trust, unsafe_count: S.unsafe });
   const record = buildRecord(r, total, passed);
   Tracker.saveSession(record);
-  const all = store.get("elder-care-results") || {}; all[S.L.id] = { total, passed, at: record.finished_at }; store.set("elder-care-results", all);
+  const all = store.get("elder-care-results") || {}; all[S.L.id] = { total, passed, at: record.finished_at }; store.set("elder-care-results", all); Tracker.syncResults().catch(() => { });
   inner.innerHTML = `<h2>第${S.L.week}週結果</h2>
     <div class="pass ${passed ? "yes" : "no"}">${passed ? "通關！" : "尚未通關"}　總分 ${total} / 100</div>
     <div class="bars">${Object.entries(CFG.score_weights).map(([k, w]) => `<div class="bar"><span>${w.label}<span class="meta">（${w.weight}%）</span></span><span class="track"><i style="width:${r[k]}%"></i></span><span class="num">${r[k]}%</span></div>`).join("")}</div>
