@@ -181,6 +181,9 @@ ul.obj{margin:0;padding-left:20px}
 .bar .sv-track i.sv-pre{top:0;background:#9fc9c3}
 .bar .sv-track i:not(.sv-pre){top:50%}
 #survey .namebox input{width:auto;flex:1;min-width:10em}
+#rec-drawer{position:fixed;inset:0;background:rgba(10,40,70,.5);z-index:35;display:grid;place-items:center;padding:12px max(12px,env(safe-area-inset-right,0px)) 12px max(12px,env(safe-area-inset-left,0px))}
+#rec-drawer .card{background:#efe7da;border-radius:16px;max-width:900px;width:100%;max-height:88%;overflow-y:auto;padding:18px;box-shadow:var(--shadow);display:flex;flex-direction:column;gap:10px}
+.rec-tbl tr.cur td{background:#fff6d8}.rec-tbl td.codes span{display:inline-block;margin-right:6px}
 #survey-btn.todo{background:#fbe6a8;border-color:#c0302a;color:#8a1f1a}
 @media (max-width:640px){.sv-scale .sv-l{font-size:11px}}
 
@@ -205,6 +208,12 @@ ul.obj{margin:0;padding-left:20px}
 
 <div id="survey" hidden><div class="card" role="dialog" aria-modal="true" aria-label="SEL問卷"><div id="survey-body"></div></div></div>
 
+<div id="rec-drawer" hidden><div class="card" role="dialog" aria-modal="true" aria-label="我的學習紀錄">
+  <div class="row" style="justify-content:space-between"><h3 id="rec-title">我的學習紀錄</h3><button class="btn ghost" id="rec-close" type="button">關閉</button></div>
+  <p class="meta" id="rec-who"></p>
+  <div id="rec-body"></div>
+  <p class="meta">每次進入關卡都會自動產生一筆學習行為紀錄；重玩會新增一筆，舊紀錄不會被覆蓋。編碼：ET 辨識情境、RM 閱讀反思、AT 接受任務、SI 表達同理、FC 選擇正確行動、FW 探索偏誤選項、CP 修正為正確程序、WP 辨認錯誤、CT 完成任務（滑鼠移到編碼上可看說明）。</p>
+</div></div>
 <div id="manual" hidden><div class="card" role="dialog" aria-modal="true" aria-label="照護知識站"><div id="manual-body"></div><div class="row"><button class="btn" id="manual-close" type="button">關閉，回到情境</button></div></div></div>
 
 <div id="menu">
@@ -219,6 +228,7 @@ ul.obj{margin:0;padding-left:20px}
   <div class="map-tools">
     <button class="tool" id="survey-btn" type="button" hidden>問卷</button>
     <button class="tool" id="list-btn" type="button">關卡列表</button>
+    <button class="tool" id="rec-btn" type="button">我的紀錄</button>
     <button class="tool round" id="zoom-in" type="button" aria-label="放大地圖">＋</button>
     <button class="tool round" id="zoom-out" type="button" aria-label="縮小地圖">－</button>
     <button class="tool" id="stats-btn" type="button">學習統計</button>
@@ -226,7 +236,7 @@ ul.obj{margin:0;padding-left:20px}
   </div>
   <div class="map-side">
     <div class="authbox" id="authbox" hidden></div>
-    <div class="namebox" id="sid-row"><label for="student-id">學號／暱稱</label><input type="text" id="student-id" placeholder="選填，會寫入學習紀錄" autocomplete="off"></div>
+    <div class="namebox" id="sid-row"><label for="student-id">學號／姓名</label><input type="text" id="student-id" placeholder="選填，會寫入學習紀錄" autocomplete="off"></div>
     <p class="meta" id="lock-note" hidden>請先用 Google 帳號登入，再開始遊戲。</p>
   </div>
   <div id="island-card" hidden></div>
@@ -974,8 +984,7 @@ const Tracker = {
         this.user = u ? { uid: u.uid, email: u.email, name: u.displayName || "" } : null;
         if (u) { try { const ud = await this.db.collection("users").doc(u.uid).get(); if (!ud.exists) Stats.bump("users"); } catch (e) { } }
         if (u) this.db.collection("users").doc(u.uid).set({ email: u.email, name: u.displayName || "", last_login: firebase.firestore.FieldValue.serverTimestamp() }, { merge: true }).catch(console.warn);
-        if (u) this.syncResults();
-        await Survey.sync();
+        await Promise.all([Survey.sync(), Records.load()]);
         renderAuth();
       });
     } catch (e) { this.error = "無法連線到登入服務，請確認網路後重新整理。"; this.authReady = true; console.error(e); renderAuth(); }
@@ -996,21 +1005,25 @@ const Tracker = {
     const code = codeFor(event, d);
     const e = Object.assign({
       session_id: S.sessionId, seq: ++S.seq, event, code,
-      uid: this.user ? this.user.uid : "", email: this.user ? this.user.email : "", student_label: studentLabel(),
+      uid: this.user ? this.user.uid : "", email: this.user ? this.user.email : "", student_label: studentLabel(), student_id: Records.sid(),
       level: S.L.id, week: S.L.week, node: S.node || "",
       client_ts: new Date(now).toISOString(), t_ms: now, since_prev_ms: S.lastT ? now - S.lastT : 0, tz_offset_min: new Date().getTimezoneOffset()
     }, d);
     S.lastT = now; S.events.push(e);
+    if (menu.hidden) Records.save(S.completed ? "completed" : "in_progress");
     if (this.db && this.user) this.db.collection("events").add(Object.assign({ server_ts: firebase.firestore.FieldValue.serverTimestamp() }, e)).catch(err => console.warn("event write failed", err));
   },
-  // 把這台裝置上的過關紀錄（elder-care-results）補傳到 users/{uid}.results，讓教師頁能看到每位學生完成了哪些週次。
-  // 每次登入與每次完成關卡都會自動執行；以前紀錄寫入失敗、只存在學生瀏覽器的資料也會因此補上。
+  // 更新前的版本把過關紀錄（elder-care-results）只存在這台裝置；登入時補傳到 users/{uid}.results 一次（只補較新的，不覆蓋雲端），
+  // 補傳成功後改名為 elder-care-results-old，避免之後別的帳號在同一台裝置登入時又被補傳一次。新版紀錄見 Records。
   syncResults() {
     if (!this.db || !this.user) return Promise.resolve(0);
-    const local = store.get("elder-care-results") || {}, n = Object.keys(local).length;
-    if (!n) return Promise.resolve(0);
-    return this.db.collection("users").doc(this.user.uid).set({ email: this.user.email, results: local, results_synced_at: firebase.firestore.FieldValue.serverTimestamp() }, { merge: true })
-      .then(() => n).catch(err => { console.warn("results sync failed", err); throw err; });
+    const local = store.get("elder-care-results") || {}, up = {};
+    Object.entries(local).forEach(([k, v]) => { const r = Records.remoteResults[k]; if (!r || (v.at || "") > (r.at || "")) up[k] = v; });
+    const retire = () => { try { if (Object.keys(local).length) { store.set("elder-care-results-old", Object.assign(store.get("elder-care-results-old") || {}, local)); localStorage.removeItem("elder-care-results"); } } catch (e) { } };
+    const n = Object.keys(up).length;
+    if (!n) { retire(); return Promise.resolve(0); }
+    return this.db.collection("users").doc(this.user.uid).set({ email: this.user.email, results: up, results_synced_at: firebase.firestore.FieldValue.serverTimestamp() }, { merge: true })
+      .then(() => { Object.assign(Records.remoteResults, up); retire(); return n; }).catch(err => { console.warn("results sync failed", err); throw err; });
   },
   saveSession(record) {
     if (this.db && this.user) this.db.collection("sessions").doc(S.sessionId).set(Object.assign({ uid: this.user.uid, email: this.user.email, server_ts: firebase.firestore.FieldValue.serverTimestamp() }, JSON.parse(JSON.stringify(record)))).catch(err => console.warn("session write failed", err));
@@ -1024,6 +1037,105 @@ function authMsg(e) {
   return "登入失敗：" + (e.message || e.code);
 }
 function studentLabel() { return Tracker.user ? Tracker.user.email : ((store.get("elder-care-sid") || "").trim()); }
+/* =========================================================
+ * 學習紀錄（每一關、每一次都保留）
+ * 每次進入關卡就自動產生一筆「學習行為紀錄」（以 session_id 為鍵），遊玩中自動更新：狀態、分數、行為編碼次數與序列。
+ * 重玩同一關會「新增」一筆，舊紀錄不會被覆蓋。
+ * 正式版：存在 Firestore users/{uid}.attempts.{session_id}（換平板／電腦，用同一個 Google 帳號登入就看得到）。
+ * 離線示範版：存在這台裝置，依「學號／暱稱」分開保存（同一學號再來玩可看到上次紀錄）。
+ * ========================================================= */
+const BCODES = ["ET", "RM", "AT", "SI", "FC", "FW", "CP", "WP", "CT"];
+const Records = {
+  remote: {}, remoteResults: {}, loaded: false, timer: null,
+  sid() { return (store.get("elder-care-sid") || "").trim(); },
+  who() { if (Tracker.user) return Tracker.user.uid; const s = this.sid(); return s ? "sid:" + s : "local"; },
+  localMine() { return (store.get("elder-care-history") || {})[this.who()] || {}; },
+  putLocal(a) { const all = store.get("elder-care-history") || {}, mine = all[this.who()] || (all[this.who()] = {}); mine[a.session_id] = a; store.set("elder-care-history", all); },
+  // 全部紀錄（本機＋雲端合併，同一筆取較新的），新到舊排序
+  list(levelId) {
+    const m = Object.assign({}, this.localMine());
+    Object.values(this.remote).forEach(a => { if (!a || !a.session_id) return; const l = m[a.session_id]; if (!l || (a.updated_at || "") >= (l.updated_at || "")) m[a.session_id] = a; });
+    return Object.values(m).filter(a => !levelId || a.level === levelId).sort((a, b) => (b.started_at || "").localeCompare(a.started_at || ""));
+  },
+  // 更新前的舊版紀錄（只存每關最後一次成績）
+  legacy() { return Tracker.user ? this.remoteResults : (store.get("elder-care-results") || store.get("elder-care-results-old") || {}); },
+  // 某一關更新前的成績（若已被新版紀錄涵蓋就不重複顯示）
+  legacyFor(levelId) { const lg = this.legacy()[levelId]; return lg && !this.list(levelId).some(a => a.status === "completed" && a.finished_at === lg.at) ? lg : null; },
+  // 某一關的摘要：最近一次完成的成績、最高分、遊玩次數
+  done(levelId) {
+    const all = this.list(levelId), fin = all.filter(a => a.status === "completed"), lg = this.legacyFor(levelId);
+    if (!fin.length && !lg) return null;
+    const last = fin[0] || { total: lg.total, passed: lg.passed, finished_at: lg.at };
+    const best = Math.max(...fin.map(a => a.total || 0), lg ? lg.total || 0 : 0);
+    return { total: last.total, passed: fin.some(a => a.passed) || !!(lg && lg.passed), at: last.finished_at || "", best, plays: all.length + (lg ? 1 : 0), completes: fin.length + (lg ? 1 : 0) };
+  },
+  doneMap() { const m = {}; LEVELS.forEach(L => { const d = this.done(L.id); if (d) m[L.id] = d; }); return m; },
+  // 依目前遊玩狀態產生本次的學習行為紀錄
+  build(status) {
+    const codes = S.events.filter(e => e.code).map(e => e.code), counts = {}; BCODES.forEach(c => counts[c] = 0); codes.forEach(c => counts[c] = (counts[c] || 0) + 1);
+    const now = new Date().toISOString(), a = {
+      session_id: S.sessionId, level: S.L.id, week: S.L.week, title: S.L.title, status, student_id: this.sid(),
+      started_at: S.startedAt, updated_at: now, finished_at: status === "completed" ? (S.finishedAt || (S.finishedAt = now)) : "",
+      nodes_answered: new Set(S.log.map(x => x.node)).size, nodes_total: Object.keys(S.L.nodes).length, last_node: S.node || "",
+      ai_stages: S.reflection.length, unsafe_count: S.unsafe, final_trust: S.trust,
+      duration_s: Math.round((Date.now() - new Date(S.startedAt).getTime()) / 1000), n_events: S.events.length,
+      behavior_counts: counts, behavior_sequence: codes.join(" ")
+    };
+    if (S.result) Object.assign(a, { total: S.result.total, passed: S.result.passed, scores_pct: S.result.r });
+    return a;
+  },
+  // 自動儲存：遊玩中每個動作後 4 秒內存一次；開始、離開、切到背景、完成時立即存
+  save(status, now) {
+    if (!S) return;
+    clearTimeout(this.timer);
+    if (!now) { this.timer = setTimeout(() => this.save(status, true), 4000); return; }
+    const a = this.build(status); this.putLocal(a);
+    if (Tracker.db && Tracker.user) { this.remote[a.session_id] = a;
+      const doc = { email: Tracker.user.email, attempts: { [a.session_id]: a }, student_id: this.sid() };
+      // 教師頁「學生完成進度」讀 users.results：完成時一併更新該關最新成績
+      if (status === "completed") { doc.results = { [a.level]: { total: a.total, passed: a.passed, at: a.finished_at } }; this.remoteResults[a.level] = doc.results[a.level]; }
+      Tracker.db.collection("users").doc(Tracker.user.uid).set(doc, { merge: true }).catch(e => console.warn("attempt write failed", e)); }
+  },
+  // 登入後：讀取雲端所有紀錄，並把這台裝置上還沒上傳的紀錄補上（同一帳號）
+  async load() {
+    this.remote = {}; this.remoteResults = {}; this.loaded = false;
+    if (!Tracker.db || !Tracker.user) { this.loaded = true; return; }
+    try { const u = await Tracker.db.collection("users").doc(Tracker.user.uid).get();
+      if (u.exists) { const d = u.data(); this.remote = d.attempts || {}; this.remoteResults = d.results || {};
+        if (d.student_id && !this.sid()) { store.set("elder-care-sid", d.student_id); const i = $("#student-id"); if (i) i.value = d.student_id; } }
+    } catch (e) { console.warn("records read failed", e); }
+    this.loaded = true;
+    await this.push().catch(e => console.warn("records push failed", e));
+    await Tracker.syncResults().catch(() => { });
+  },
+  push() {
+    if (!Tracker.db || !Tracker.user) return Promise.resolve(0);
+    const up = Object.values(this.localMine()).filter(a => !this.remote[a.session_id] || (a.updated_at || "") > (this.remote[a.session_id].updated_at || ""));
+    if (!up.length) return Promise.resolve(0);
+    const att = {}; up.forEach(a => { att[a.session_id] = a; this.remote[a.session_id] = a; });
+    return Tracker.db.collection("users").doc(Tracker.user.uid).set({ attempts: att }, { merge: true }).then(() => up.length);
+  },
+  async refresh() { await this.load(); return this.list().length; },
+  fmtDate(s) { if (!s) return ""; const d = new Date(s); if (isNaN(d)) return ""; return `${d.getMonth() + 1}/${d.getDate()} ${String(d.getHours()).padStart(2, "0")}:${String(d.getMinutes()).padStart(2, "0")}`; },
+  statusLabel(a) { return a.status === "completed" ? (a.passed ? "通關" : "完成・未通關") : a.status === "quit" ? "中途離開" : "未完成"; },
+  codeTitle(c) { const b = (CFG.behavior_codes || {})[c]; return b ? (b.description || b.behavior || c) : c; },
+  // 紀錄表格（levelId 不給＝全部關卡）
+  table(levelId, curId) {
+    const rows = this.list(levelId), lg = levelId ? this.legacyFor(levelId) : null;
+    if (!rows.length && !lg) return `<p class="meta">目前還沒有紀錄。</p>`;
+    const nth = a => this.list(a.level).reverse().findIndex(x => x.session_id === a.session_id) + 1 + (this.legacyFor(a.level) ? 1 : 0);
+    return `<div style="overflow-x:auto"><table class="stbl rec-tbl"><tr>${levelId ? "" : "<th>週次</th>"}<th>第幾次</th><th class="l">開始時間</th><th class="l">狀態</th><th>總分</th><th>決策節點</th><th>時間</th><th class="l">學習行為紀錄（編碼×次數）</th></tr>` +
+      rows.map(a => `<tr class="${a.session_id === curId ? "cur" : ""}">${levelId ? "" : `<td>第${a.week}週</td>`}<td>${nth(a)}${a.session_id === curId ? "（本次）" : ""}</td><td class="l">${this.fmtDate(a.started_at)}</td><td class="l">${this.statusLabel(a)}</td><td>${a.total != null ? a.total : "—"}</td><td>${a.nodes_answered || 0}/${a.nodes_total || "?"}</td><td>${Math.max(1, Math.round((a.duration_s || 0) / 60))}分</td><td class="l codes">${BCODES.filter(c => (a.behavior_counts || {})[c]).map(c => `<span title="${esc(this.codeTitle(c))}">${c}×${a.behavior_counts[c]}</span>`).join(" ") || "—"}</td></tr>`).join("") +
+      (lg ? `<tr>${levelId ? "" : "<td></td>"}<td>1</td><td class="l">${this.fmtDate(lg.at)}</td><td class="l">${lg.passed ? "通關" : "完成"}</td><td>${lg.total}</td><td colspan="3" class="l meta">更新前的紀錄（只保存成績）</td></tr>` : "") + `</table></div>`;
+  }
+};
+function openRecords(levelId) {
+  const L = levelId && LEVELS.find(l => l.id === levelId);
+  $("#rec-title").textContent = L ? `第${L.week}週・我的學習紀錄` : "我的學習紀錄（全部關卡）";
+  $("#rec-who").textContent = Tracker.user ? `帳號：${Tracker.user.email}${Records.sid() ? "｜學號／姓名：" + Records.sid() : ""}。換平板或電腦時，用同一個帳號登入就看得到。` : (Records.sid() ? `學號／暱稱：${Records.sid()}（離線版紀錄只存在這台裝置）` : "尚未填學號／暱稱：離線版紀錄只存在這台裝置。");
+  $("#rec-body").innerHTML = Records.table(levelId || null, S && menu.hidden ? S.sessionId : null);
+  $("#rec-drawer").hidden = false; $("#rec-close").focus();
+}
 /* ===== 使用統計：瀏覽次數、各關卡遊玩人次、完成率 =====
  * 正式版：寫入 Firestore 的 stats 集合（只能 +1，任何人可讀），登入畫面即時顯示。
  * 離線示範版：統計存在這台裝置的瀏覽器中。 */
@@ -1105,14 +1217,17 @@ function renderAuth() {
   const box = $("#authbox"); if (!box) return;
   const sidRow = $("#sid-row");
   if (!Tracker.enabled) { box.hidden = true; sidRow.hidden = false; renderMenu(); return; }
-  box.hidden = false; sidRow.hidden = true;
+  box.hidden = false; sidRow.hidden = !Tracker.user;
   if (!Tracker.authReady) box.innerHTML = `<span class="meta">正在連線登入服務…</span>`;
-  else if (Tracker.user) box.innerHTML = `<span>已登入：<b>${esc(Tracker.user.name || "")}</b> <span class="meta">${esc(Tracker.user.email)}</span></span><span class="meta">你的遊戲過程會自動記錄，供課程研究使用。</span><button class="btn ghost" id="resync" type="button">補傳我的過關紀錄</button><button class="btn ghost" id="signout" type="button">登出</button><span class="meta" id="resync-msg"></span>`;
+  else if (Tracker.user) box.innerHTML = `<span>已登入：<b>${esc(Tracker.user.name || "")}</b> <span class="meta">${esc(Tracker.user.email)}</span></span><span class="meta">你的遊戲過程會自動記錄，供課程研究使用。</span><span class="row"><button class="btn ghost" id="myrec" type="button">我的學習紀錄</button><button class="btn ghost" id="resync" type="button">重新載入紀錄</button></span><button class="btn ghost" id="signout" type="button">登出</button><span class="meta" id="resync-msg"></span>`;
   else box.innerHTML = `<button class="btn gbtn" id="signin" type="button"><span class="g">G</span>使用 Google 帳號登入</button><span class="meta">用你的 Gmail 直接登入，不需要註冊。</span>${Tracker.error ? `<span class="err">${esc(Tracker.error)}</span>` : ""}`;
   const si = $("#signin"); if (si) si.onclick = () => Tracker.signIn();
   const so = $("#signout"); if (so) so.onclick = () => Tracker.signOut();
-  const rs = $("#resync"); if (rs) rs.onclick = () => { const m = $("#resync-msg"); m.textContent = "補傳中…";
-    Tracker.syncResults().then(n => m.textContent = n ? `已補傳 ${n} 個關卡的過關紀錄，謝謝！` : "這台裝置沒有過關紀錄（請用當初玩遊戲的那台電腦／手機與瀏覽器）。").catch(() => m.textContent = "補傳失敗，請確認網路後再按一次。"); };
+  const mr = $("#myrec"); if (mr) mr.onclick = () => openRecords();
+  const rs = $("#resync"); if (rs) rs.onclick = () => { const m = $("#resync-msg"); m.textContent = "載入中…";
+    Records.refresh().then(n => { renderMenu(); const d = Object.keys(Records.doneMap()).length;
+      m.textContent = n || d ? `你的帳號共有 ${n} 筆學習紀錄、已完成 ${d} 關（任何裝置登入同一個帳號都看得到）。` : "這個帳號還沒有學習紀錄。若之前是在別台裝置玩的，請確認登入的是同一個 Google 帳號。"; })
+      .catch(() => m.textContent = "載入失敗，請確認網路後再按一次。"); };
   renderMenu();
 }
 const mustLogin = () => Tracker.enabled && APP.require_login !== false && !Tracker.user;
@@ -1134,7 +1249,7 @@ const Survey = {
   postOpen() {
     if (!SURVEY) return false;
     if (APP.survey_post_open) return true;
-    const id = this.unlockId(), done = store.get("elder-care-results") || {}, prog = (store.get("elder-care-progress") || {})[this.who()] || {};
+    const id = this.unlockId(), done = Records.doneMap(), prog = (store.get("elder-care-progress") || {})[this.who()] || {};
     return !!(done[id] || prog[id] || this.remoteProgress[id]);
   },
   // 記錄第16週進度（完成全部決策節點或看到結果頁）→ 開放後測。存在本機＋Firestore users/{uid}（換裝置也有效）
@@ -1229,9 +1344,9 @@ const Survey = {
     const c = this.cur, miss = SURVEY.items.filter(it => !c.answers[it.id]);
     if (miss.length) { miss.forEach(it => $("#sv-" + it.id).classList.add("miss")); $("#sv-msg").textContent = `還有 ${miss.length} 題未作答（已用紅框標示）`; $("#sv-" + miss[0].id).scrollIntoView({ behavior: "smooth", block: "center" }); return; }
     if (!Tracker.user && !studentLabel() && !confirmNoId()) return;
-    const sc = this.score(c.answers), now = Date.now(), done = store.get("elder-care-results") || {};
+    const sc = this.score(c.answers), now = Date.now(), done = Records.doneMap();
     const resp = { schema: "elder-care-sel-game/survey@0.1", survey_id: SURVEY.id, survey_version: SURVEY.version, phase: c.phase,
-      uid: Tracker.user ? Tracker.user.uid : "", email: Tracker.user ? Tracker.user.email : "", name: Tracker.user ? Tracker.user.name : "", student_label: studentLabel(),
+      uid: Tracker.user ? Tracker.user.uid : "", email: Tracker.user ? Tracker.user.email : "", name: Tracker.user ? Tracker.user.name : "", student_label: studentLabel(), student_id: Records.sid(),
       answers: c.answers, dims: sc.dims, total: sc.total, mean: sc.mean,
       started_at: new Date(c.opened).toISOString(), submitted_at: new Date(now).toISOString(), t_ms: now, duration_ms: now - c.opened,
       levels_completed: Object.keys(done).length, tz_offset_min: new Date().getTimezoneOffset(), ua_mobile: matchMedia("(max-width:640px)").matches };
@@ -1274,14 +1389,14 @@ function confirmNoId() {
 $("#survey-btn").onclick = () => Survey.entry();
 
 function renderMenu() {
-  const done = store.get("elder-care-results") || {};
+  const done = Records.doneMap();
   const locked = mustLogin();
   $("#weeks").innerHTML = LEVELS.map(L => `
     <button class="week ${L.week === 8 || L.week === 16 ? "featured" : ""}" type="button" data-id="${L.id}" ${locked ? "disabled" : ""}>
       <span class="no">第 ${L.week} 週</span><span class="t">${esc(L.title)}</span>
       <span>${L.bloom.map(b => `<span class="chip">${b}</span>`).join("")}${L.sel.map(s => `<span class="chip sel">${CFG.sel_competencies[s]}</span>`).join("")}</span>
       ${L.week === 8 ? `<span class="badge">期中挑戰</span>` : L.week === 16 ? `<span class="badge">期末挑戰・成果展示</span>` : ""}
-      ${done[L.id] ? `<span class="done">已完成：${done[L.id].total} 分${done[L.id].passed ? "・通關" : ""}</span>` : ""}
+      ${done[L.id] ? `<span class="done">已完成：${done[L.id].total} 分${done[L.id].passed ? "・通關" : ""}${done[L.id].plays > 1 ? `（共 ${done[L.id].plays} 筆紀錄）` : ""}</span>` : Records.list(L.id).length ? `<span class="done">未完成（${Records.list(L.id).length} 筆紀錄）</span>` : ""}
     </button>`).join("");
   $("#weeks").querySelectorAll(".week").forEach(b => b.onclick = () => { $("#list-drawer").hidden = true; startLevel(b.dataset.id); });
   $("#lock-note").hidden = !locked;
@@ -1290,24 +1405,28 @@ function renderMenu() {
   setTimeout(() => Survey.maybePrompt(), 600);
   if (mapView.sel && !$("#island-card").hidden) showIslandCard(mapView.sel);
   $("#disclaimer").textContent = CFG.disclaimer;
-  const sid = $("#student-id"); sid.value = store.get("elder-care-sid") || ""; sid.oninput = () => store.set("elder-care-sid", sid.value);
+  const sid = $("#student-id"); if (sid !== document.activeElement) sid.value = store.get("elder-care-sid") || "";
+  sid.oninput = () => { store.set("elder-care-sid", sid.value); clearTimeout(sid._t);
+    sid._t = setTimeout(() => { if (Tracker.db && Tracker.user) Tracker.db.collection("users").doc(Tracker.user.uid).set({ student_id: sid.value.trim() }, { merge: true }).catch(console.warn); else renderMenu(); }, 800); };
 }
 
 function showIslandCard(week) {
   const L = LEVELS.find(l => l.week === week); if (!L) return;
-  const done = (store.get("elder-care-results") || {})[L.id]; const locked = mustLogin();
+  const done = Records.done(L.id), recs = Records.list(L.id); const locked = mustLogin();
   const c = $("#island-card");
   c.innerHTML = `<button class="ic-x" id="ic-close" type="button" aria-label="關閉">×</button>
     <div class="ic-no">第 ${week} 週${week === 8 ? "・期中挑戰" : week === 16 ? "・期末挑戰・成果展示" : ""}</div>
     <h3>${esc(L.title)}</h3>
     <div>${L.bloom.map(b => `<span class="chip">${b}</span>`).join("")}${L.sel.map(s => `<span class="chip sel">${CFG.sel_competencies[s]}</span>`).join("")}</div>
     <p class="ic-intro">${esc(L.intro)}</p>
-    ${done ? `<p class="done">★ 已完成：${done.total} 分${done.passed ? "・通關" : ""}</p>` : ""}
+    ${done ? `<p class="done">★ 已完成：最近 ${done.total} 分${done.passed ? "・通關" : ""}${done.plays > 1 ? `｜最高 ${done.best} 分｜共 ${done.plays} 筆紀錄` : ""}</p>` : recs.length ? `<p class="done">上次未完成（${Records.fmtDate(recs[0].started_at)}，${recs[0].nodes_answered}/${recs[0].nodes_total} 個決策）</p>` : ""}
+    ${done || recs.length ? `<p class="meta">再挑戰會新增一筆新紀錄，之前的紀錄都會保留。</p>` : ""}
     <p class="meta">本關遊玩人次 ${fmt(Stats.week(L.id).plays)}｜完成率 ${Stats.week(L.id).plays ? pct(Stats.week(L.id).completes, Stats.week(L.id).plays) + "%" : "—"}</p>
-    <div class="row"><button class="btn" id="ic-go" type="button" ${locked ? "disabled" : ""}>${locked ? "請先登入" : done ? "再挑戰一次" : "開始任務"}</button></div>`;
+    <div class="row"><button class="btn" id="ic-go" type="button" ${locked ? "disabled" : ""}>${locked ? "請先登入" : done || recs.length ? "再挑戰一次" : "開始任務"}</button>${done || recs.length ? `<button class="btn ghost" id="ic-rec" type="button">我的紀錄</button>` : ""}</div>`;
   c.hidden = false;
   $("#ic-close").onclick = closeIslandCard;
   $("#ic-go").onclick = () => startLevel(L.id);
+  if ($("#ic-rec")) $("#ic-rec").onclick = () => openRecords(L.id);
 }
 function startLevel(id) {
   if (mustLogin()) return;
@@ -1315,10 +1434,11 @@ function startLevel(id) {
   if (Survey.needPre()) { closeIslandCard(); $("#list-drawer").hidden = true; Survey.open("pre", () => startLevel(id)); return; }
   const L = LEVELS.find(l => l.id === id);
   const dims = {}; Object.keys(CFG.score_weights).forEach(k => dims[k] = { got: 0, max: 0 });
-  const who = (Tracker.user && Tracker.user.uid) || "local";
+  const who = (Tracker.user && Tracker.user.uid) || "local", prev = Records.list(id), prevDone = Records.done(id);
   S = { L, node: null, dims, trust: 50, linEmo: L.nodes[L.start].speaker === "lin" ? L.nodes[L.start].emotion : "calm", log: [], events: [], seq: 0, lastT: 0,
     sessionId: `${who}_${L.id}_${Date.now().toString(36)}`, unsafe: 0, attempts: {}, reflection: [], sel: "", wellbeing: "", startedAt: new Date().toISOString(), completed: false };
   menu.hidden = true; hud.hidden = false; panel.hidden = false;
+  Records.save("in_progress", true);
   setScene(L); setLinEmotion(S.linEmo); setTrust(50);
   Object.values(chars).forEach(c => c !== chars.lin && c.setEmotion("calm"));
   $("#hud-title").innerHTML = `<b>第${L.week}週｜${esc(L.title)}</b><div class="chips">${L.bloom.map(b => `<span class="chip">${b} ${CFG.bloom_levels[b].split(" ")[0]}</span>`).join("")}${L.sel.map(s => `<span class="chip sel">${CFG.sel_competencies[s]}</span>`).join("")}</div>`;
@@ -1327,11 +1447,13 @@ function startLevel(id) {
     <div><b>本週學習目標</b><ul class="obj">${(L.objectives || []).map(o => `<li>${esc(o)}</li>`).join("")}</ul></div>
     <p class="meta">每週流程：情境導入 → 專業判斷 → 情緒覺察 → SEL互動 → AI反思鷹架 → 學習幸福感反思。遊戲中可隨時按上方「照護知識站」（或點場景中的「知」字標記）查看專業知識、教學影片與長者人物。</p>
     ${(KNOW.weeks[L.week] || {}).elders && KNOW.weeks[L.week].elders.length ? `<p class="meta">本週出場長者：${KNOW.weeks[L.week].elders.map(id => KNOW.elders[id].name).join("、")}（在場景中點選可認識他們）</p>` : ""}
+    ${prev.length || prevDone ? `<div class="fb ok"><b>你之前玩過這一關（${prevDone ? prevDone.plays : prev.length} 筆紀錄）</b>：${prevDone ? `最近 ${prevDone.total} 分${prevDone.passed ? "・通關" : ""}，最高 ${prevDone.best} 分。` : "上次尚未完成。"}這次會新增一筆新紀錄，之前的紀錄都會保留。 <button class="btn ghost" id="go-rec" type="button">看上次紀錄</button></div>` : ""}
     <div class="row"><button class="btn" id="go" type="button">開始情境</button><button class="btn ghost" id="go-know" type="button">先看照護知識站</button></div>`;
   Tracker.log("intro_view", { scene: L.scene });
   Stats.bump("plays", L.id);
   $("#go").onclick = () => { Tracker.log("task_accept"); showNode(L.start); };
   $("#go-know").onclick = () => openKnowledge("cards", null, "intro");
+  if ($("#go-rec")) $("#go-rec").onclick = () => openRecords(L.id);
 }
 function setLinEmotion(e) { if (!e) return; S && (S.linEmo = e); chars.lin.setEmotion(e); const em = CFG.emotions[e]; $("#emo-dot").style.background = em.color; $("#emo-label").textContent = em.label; }
 function setTrust(v) { S.trust = Math.max(0, Math.min(100, v)); $("#trust-bar").style.width = S.trust + "%"; }
@@ -1444,18 +1566,20 @@ function computeScores() {
 }
 function showResults() {
   const { r, total, checks, passed } = computeScores();
+  S.result = { r, total, passed }; S.finishedAt = new Date().toISOString();
   focus("lin"); if (passed) setLinEmotion(S.trust >= 60 ? "grateful" : "calm");
   S.completed = true;
   Stats.bump("completes", S.L.id);
   Tracker.log("level_complete", { total, passed, scores_pct: r, final_trust: S.trust, unsafe_count: S.unsafe });
   const record = buildRecord(r, total, passed);
   Tracker.saveSession(record);
-  const all = store.get("elder-care-results") || {}; all[S.L.id] = { total, passed, at: record.finished_at }; store.set("elder-care-results", all); Tracker.syncResults().catch(() => { });
+  Records.save("completed", true);
   Survey.markProgress(S.L.id, "completed");
   inner.innerHTML = `<h2>第${S.L.week}週結果</h2>
     <div class="pass ${passed ? "yes" : "no"}">${passed ? "通關！" : "尚未通關"}　總分 ${total} / 100</div>
     <div class="bars">${Object.entries(CFG.score_weights).map(([k, w]) => `<div class="bar"><span>${w.label}<span class="meta">（${w.weight}%）</span></span><span class="track"><i style="width:${r[k]}%"></i></span><span class="num">${r[k]}%</span></div>`).join("")}</div>
     <ul class="checks">${checks.map(([t, ok]) => `<li class="${ok ? "" : "x"}">${t}</li>`).join("")}</ul>
+    <details class="rec-hist" open><summary><b>本週學習行為紀錄（已自動儲存${Tracker.user ? "到你的帳號" : "在這台裝置"}）</b></summary>${Records.table(S.L.id, S.sessionId)}</details>
     <p class="meta">林奶奶信任值：${S.trust}｜不安全選擇次數：${S.unsafe}（已修正）｜本週評分規準：專業知識：${esc(S.L.rubric.knowledge)}；SEL：${esc(S.L.rubric.sel)}</p>
     <p class="meta">${Tracker.user ? "本週紀錄已自動上傳。" : "目前為離線模式，紀錄只存在這台裝置上，請用下方按鈕複製交給老師。"}遊戲得分不等於學習幸福感的實證結果，幸福感與SEL建議另以前後測量表評估。</p>
     <div class="row"><button class="btn" id="copy" type="button">複製學習紀錄（JSON）</button><button class="btn ghost" id="dl" type="button">下載紀錄檔</button><button class="btn ghost" id="again" type="button">重玩本週</button><button class="btn ghost" id="back" type="button">回關卡選單</button><span class="meta" id="msg"></span></div>
@@ -1474,8 +1598,8 @@ function showResults() {
 }
 function buildRecord(r, total, passed) {
   return {
-    schema: "elder-care-sel-game/record@0.2", session_id: S.sessionId, student: studentLabel(), uid: Tracker.user ? Tracker.user.uid : "",
-    level: S.L.id, week: S.L.week, title: S.L.title, started_at: S.startedAt, finished_at: new Date().toISOString(),
+    schema: "elder-care-sel-game/record@0.2", session_id: S.sessionId, student: studentLabel(), student_id: Records.sid(), uid: Tracker.user ? Tracker.user.uid : "",
+    level: S.L.id, week: S.L.week, title: S.L.title, started_at: S.startedAt, finished_at: S.finishedAt || new Date().toISOString(),
     choices: S.log, unsafe_count: S.unsafe, final_trust: S.trust, final_emotion: S.linEmo,
     sel_reflection: S.sel, ai_reflection: S.reflection,
     decision_revision: { initial: (S.reflection[0] || {}).answer || "", revised: (S.reflection[4] || {}).answer || "" },
@@ -1516,17 +1640,20 @@ function renderKnowledge(tab, elderId) {
   $("#manual-body").querySelectorAll("[data-open]").forEach(a => a.addEventListener("click", () => { const v = KNOW.video_sources[a.dataset.open]; Tracker.log("video_open", { video: a.dataset.open, video_title: v.title, source: v.source }); }));
 }
 function backToMenu() {
-  if (S && !S.completed) Tracker.log("level_quit", { at_node: S.node || "" });
+  if (S && !S.completed) { Tracker.log("level_quit", { at_node: S.node || "" }); Records.save("quit", true); }
   menu.hidden = false; hud.hidden = true; panel.hidden = true; renderMenu(); requestAnimationFrame(resize);
 }
 $("#btn-menu").onclick = backToMenu;
 $("#list-btn").onclick = () => { $("#list-drawer").hidden = false; $("#list-close").focus(); };
 $("#list-close").onclick = () => { $("#list-drawer").hidden = true; };
+$("#rec-btn").onclick = () => openRecords();
+$("#rec-close").onclick = () => { $("#rec-drawer").hidden = true; };
 $("#zoom-in").onclick = () => zoomMap(0.85);
 $("#zoom-out").onclick = () => zoomMap(1.18);
 $("#btn-manual").onclick = () => openKnowledge("cards", null, "button");
 $("#manual-close").onclick = () => { $("#manual").hidden = true; $("#manual-body").innerHTML = ""; Tracker.log("knowledge_close"); };
-document.addEventListener("visibilitychange", () => { if (S && !S.completed && menu.hidden) Tracker.log(document.hidden ? "app_hidden" : "app_visible"); });
+document.addEventListener("visibilitychange", () => { if (S && !S.completed && menu.hidden) Tracker.log(document.hidden ? "app_hidden" : "app_visible"); if (S && document.hidden && menu.hidden) Records.save(S.completed ? "completed" : "in_progress", true); });
+window.addEventListener("pagehide", () => { if (S && menu.hidden) Records.save(S.completed ? "completed" : "in_progress", true); });
 $("#stats-close").onclick = () => { $("#stats-drawer").hidden = true; };
 $("#stats-btn").onclick = openStatsDrawer;
 renderAuth();
